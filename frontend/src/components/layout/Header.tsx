@@ -15,6 +15,7 @@ import { UserOutlined } from "@ant-design/icons";
 import AuthService from "@/lib/services/authService";
 import { clearAllTokens } from "@/lib/authHeaderClient";
 import NotificationBell from "./NotificationBell";
+import CommandPalette from "./CommandPalette";
 
 const { Header: AntHeader } = Layout;
 
@@ -32,9 +33,9 @@ export async function logoutSession(): Promise<void> {
   }
 }
 
-export default function Header() {
+export default function Header({ children }: { children?: React.ReactNode }) {
   const router = useRouter();
-  const [user, setUser] = useState<{ username?: string } | null>(null);
+  const [user, setUser] = useState<{ username?: string; role?: string } | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -65,8 +66,10 @@ export default function Header() {
   if (loading) return null;
 
   return (
-    <AntHeader className="sticky top-0 z-10 flex items-center justify-end border-b">
-      <div className="flex items-center gap-4">
+    <AntHeader className="sticky top-0 z-10 !bg-white/80 backdrop-blur flex items-center gap-2 border-b max-md:!px-3 md:!px-5">
+      {children}
+      <CommandPalette role={user?.role || ""} />
+      <div className="ml-auto flex items-center gap-4">
         <NotificationBell />
 
         <DropdownMenu>
@@ -74,10 +77,10 @@ export default function Header() {
             <button
               type="button"
               aria-label="Menu tài khoản"
-              className="flex min-h-[44px] items-center gap-2 rounded-lg px-2 leading-normal hover:bg-primary-50"
+              className="flex min-h-[38px] items-center gap-2 rounded-md px-2 text-base hover:bg-muted"
             >
-              <Avatar size={36} className="!bg-primary" icon={<UserOutlined />} />
-              <span className="font-semibold">{user?.username || "Tài khoản"}</span>
+              <Avatar size={28} className="!bg-foreground" icon={<UserOutlined />} />
+              <span className="font-medium">{user?.username || "Tài khoản"}</span>
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent>

@@ -6,7 +6,6 @@ import {
   Avatar,
   Typography,
   Divider,
-  Spin,
   message,
   Button,
   Form,
@@ -25,6 +24,7 @@ import {
 import { useRouter } from "next/navigation";
 import UsersService from "@/lib/services/usersService";
 import AuthService from "@/lib/services/authService";
+import { PageSkeleton } from "@/components/ListState";
 
 const { Text } = Typography;
 
@@ -67,9 +67,7 @@ export default function ProfilePage() {
 
   if (loading)
     return (
-      <div className="w-full h-screen flex justify-center items-center">
-        <Spin size="large" />
-      </div>
+      <PageSkeleton />
     );
 
   if (!data)
@@ -141,9 +139,9 @@ export default function ProfilePage() {
   };
 
   return (
-    <div className="mx-auto max-w-4xl p-6">
+    <div className="mx-auto max-w-4xl p-5">
       <Card>
-        <div className="mb-6 flex flex-wrap items-center gap-4 border-b pb-6">
+        <div className="mb-5 flex flex-wrap items-center gap-4 border-b pb-6">
           <Avatar size={72} className="!bg-primary" icon={<UserOutlined />} />
           <div className="min-w-0">
             <h1 className="text-headline">{employee?.fullname || user?.username}</h1>
@@ -151,7 +149,7 @@ export default function ProfilePage() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
           {[
             { icon: <IdcardOutlined />, label: "Mã nhân viên", value: employee?._id, mono: true },
             { icon: <UserOutlined />, label: "Tài khoản", value: user?.username },
@@ -161,7 +159,7 @@ export default function ProfilePage() {
             { icon: <CalendarOutlined />, label: "Ngày tạo", value: user?.created_at && new Date(user.created_at).toLocaleDateString("vi-VN") },
           ].map((item) => (
             <div key={item.label} className="flex items-start gap-3">
-              <span aria-hidden className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-primary-50 text-xl text-primary">
+              <span aria-hidden className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary-50 text-xl text-primary">
                 {item.icon}
               </span>
               <div className="min-w-0">

@@ -2,16 +2,16 @@
 "use client";
 
 import { Layout, Menu } from "antd";
-import { LogoutOutlined } from "@ant-design/icons";
+import { LogoutOutlined, MenuOutlined } from "@ant-design/icons";
 import { useState, useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { getMenuByRole } from "@/lib/menu";
 import { logoutSession } from "./Header";
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 
 const { Sider } = Layout;
 
-export default function Navbar() {
-    const [collapsed, setCollapsed] = useState(false);
+function NavContent({ collapsed = false, onNavigate }: { collapsed?: boolean; onNavigate?: () => void }) {
     const [role, setRole] = useState<string>("");
     const [selectedKey, setSelectedKey] = useState<string>("");
     const pathname = usePathname();
@@ -76,25 +76,17 @@ export default function Navbar() {
         if (clickedItem) {
             setSelectedKey(e.key);
             router.push(clickedItem.href);
+            onNavigate?.();
         }
     };
 
     return (
-        <Sider
-            theme="light"
-            collapsible
-            breakpoint="lg"
-            collapsed={collapsed}
-            onCollapse={setCollapsed}
-            width={260}
-            collapsedWidth={80}
-            className="!sticky top-0 h-screen border-r [&>.ant-layout-sider-children]:flex [&>.ant-layout-sider-children]:flex-col [&>.ant-layout-sider-trigger]:border-r"
-        >
-            <div className={`flex h-16 shrink-0 items-center gap-2 border-b ${collapsed ? "justify-center" : "px-3"}`}>
-                <img src="/logo_phong_kham.png" alt="Logo Phòng khám" className="h-10 w-10 object-contain" />
+        <>
+            <div className={`flex h-14 shrink-0 items-center gap-2 border-b ${collapsed ? "justify-center" : "px-3"}`}>
+                <img src="/logo_phong_kham.png" alt="Logo Phòng khám" className="h-8 w-8 object-contain" />
                 {!collapsed && (
                     <div className="min-w-0">
-                        <div className="truncate font-heading text-[15px] font-bold text-primary-700">Phòng Khám Bảo Phát</div>
+                        <div className="truncate font-heading text-sm font-bold">Phòng Khám Bảo Phát</div>
                         <div className="truncate text-xs text-muted-foreground">Quản lý phòng khám & thuốc</div>
                     </div>
                 )}
@@ -120,12 +112,50 @@ export default function Navbar() {
                     disabled={loggingOut}
                     aria-label="Đăng xuất"
                     title={collapsed ? "Đăng xuất" : undefined}
-                    className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg text-[15px] font-semibold text-primary hover:bg-primary-50 active:bg-primary-100 disabled:text-gray-400"
+                    className="flex min-h-[36px] w-full items-center justify-center gap-2 rounded-md text-base font-medium text-muted-foreground hover:bg-muted hover:text-foreground disabled:text-gray-400"
                 >
                     <LogoutOutlined />
                     {!collapsed && "Đăng xuất"}
                 </button>
             </div>
+        </>
+    );
+}
+
+/** Thanh bên từ màn hình md trở lên; điện thoại dùng MobileNav. */
+export default function Navbar() {
+    const [collapsed, setCollapsed] = useState(false);
+
+    return (
+        <Sider
+            theme="light"
+            collapsible
+            breakpoint="lg"
+            collapsed={collapsed}
+            onCollapse={setCollapsed}
+            width={220}
+            collapsedWidth={64}
+            className="max-md:!hidden !sticky top-0 h-screen border-r [&>.ant-layout-sider-children]:flex [&>.ant-layout-sider-children]:flex-col [&>.ant-layout-sider-trigger]:border-r"
+        >
+            <NavContent collapsed={collapsed} />
         </Sider>
+    );
+}
+
+export function MobileNav() {
+    const [open, setOpen] = useState(false);
+
+    return (
+        <Sheet open={open} onOpenChange={setOpen}>
+            <SheetTrigger asChild>
+                <button type="button" aria-label="Mở menu" className="flex size-10 items-center justify-center rounded-md hover:bg-muted md:hidden">
+                    <MenuOutlined className="text-lg" />
+                </button>
+            </SheetTrigger>
+            <SheetContent side="left" aria-describedby={undefined} className="w-[260px] gap-0 bg-white">
+                <SheetTitle className="sr-only">Menu</SheetTitle>
+                <NavContent onNavigate={() => setOpen(false)} />
+            </SheetContent>
+        </Sheet>
     );
 }

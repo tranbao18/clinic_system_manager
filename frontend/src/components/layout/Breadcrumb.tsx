@@ -1,7 +1,8 @@
-// TỰ VIẾT
-import Link from "next/link"
-import { SlashIcon } from "lucide-react"
-import { usePathname } from "next/navigation"
+"use client";
+
+import { Fragment } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 import {
     Breadcrumb,
@@ -10,56 +11,50 @@ import {
     BreadcrumbList,
     BreadcrumbPage,
     BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb"
+} from "@/components/ui/breadcrumb";
 
-const breadcrumbNameMap: Record<string, string> = {
-    "/": "Home",
-    "/patients": "Patients",
-    "/doctors": "Doctors",
-    "/nurse": "Nurse",
-    "/room": "Room",
-    "/concern": "Concern",
-}
+const SECTIONS: Record<string, string> = {
+    employees: "Nhân viên",
+    patients: "Bệnh nhân",
+    medicines: "Thuốc",
+    "medicine-imports": "Nhập thuốc",
+    invoices: "Hoá đơn",
+    payroll: "Bảng lương",
+    // Hồ sơ y tế nằm trong trang bệnh nhân, không có danh sách riêng
+    "medical-records": "Bệnh nhân",
+};
 
-export function BreadcrumbWithCustomSeparator() {
+const LAST: Record<string, string> = { new: "Thêm mới", edit: "Chỉnh sửa", disabled: "Thùng rác" };
 
-    const pathname = usePathname()
+/** Chỉ hiện ở trang con (chi tiết, thêm mới, thùng rác); trang danh sách đã có menu chỉ chỗ. */
+export default function PageBreadcrumb() {
+    const [, section, ...rest] = usePathname().split("/").filter(Boolean);
+    if (!section || rest.length === 0 || !SECTIONS[section]) return null;
 
-    const pathSegments = pathname.split("/").filter(Boolean)
-
-    const crumbs = pathSegments.map((segment, index) => {
-        const href = "/" + pathSegments.slice(0, index + 1).join("/")
-        return {
-            href,
-            label: breadcrumbNameMap[href] || segment, // fallback: segment nếu chưa map
-        }
-    })
+    const isRecords = section === "medical-records";
+    const crumbs = [
+        { label: "Tổng quan", href: "/dashboard" },
+        { label: SECTIONS[section], href: `/dashboard/${isRecords ? "patients" : section}` },
+    ];
+    const last = LAST[rest[rest.length - 1]] ?? "Chi tiết";
 
     return (
-        <Breadcrumb>
+        <Breadcrumb className="px-5 pt-4">
             <BreadcrumbList>
-                <BreadcrumbItem>
-                    <BreadcrumbLink asChild>
-                        <Link href="/">Dashboard</Link>
-                    </BreadcrumbLink>
-                </BreadcrumbItem>
-                {crumbs.map((crumb, i) => (
-                    <div key={crumb.href} className="flex items-center">
-                        <BreadcrumbSeparator>
-                            <SlashIcon />
-                        </BreadcrumbSeparator>
+                {crumbs.map((crumb) => (
+                    <Fragment key={crumb.href}>
                         <BreadcrumbItem>
-                            {i === crumbs.length - 1 ? (
-                                <BreadcrumbPage>{crumb.label}</BreadcrumbPage>
-                            ) : (
-                                <BreadcrumbLink asChild>
-                                    <Link href={crumb.href}>{crumb.label}</Link>
-                                </BreadcrumbLink>
-                            )}
+                            <BreadcrumbLink asChild>
+                                <Link href={crumb.href}>{crumb.label}</Link>
+                            </BreadcrumbLink>
                         </BreadcrumbItem>
-                    </div>
+                        <BreadcrumbSeparator />
+                    </Fragment>
                 ))}
+                <BreadcrumbItem>
+                    <BreadcrumbPage>{isRecords ? "Thùng rác hồ sơ y tế" : last}</BreadcrumbPage>
+                </BreadcrumbItem>
             </BreadcrumbList>
         </Breadcrumb>
-    )
+    );
 }

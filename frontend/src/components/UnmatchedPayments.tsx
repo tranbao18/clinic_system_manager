@@ -52,7 +52,7 @@ export default function UnmatchedPayments({ onAttached }: { onAttached: () => vo
             title: "Hóa đơn",
             dataIndex: "invoice_id",
             render: (id?: string) =>
-                id ? <Link href={`/dashboard/invoices/${id}`} className="font-mono text-primary">{id.slice(-8)}</Link> : "-",
+                id ? <Link href={`/dashboard/invoices/${id}`} className="font-mono text-primary-700">{id.slice(-8)}</Link> : "-",
         },
         { title: "Lý do", dataIndex: "reason", render: (v: string) => v.charAt(0).toUpperCase() + v.slice(1) },
         {
@@ -95,7 +95,7 @@ export default function UnmatchedPayments({ onAttached }: { onAttached: () => vo
     if (items.length === 0) return null;
 
     return (
-        <section aria-labelledby="unmatched-title" className="mb-6">
+        <section aria-labelledby="unmatched-title" className="mb-5">
             <h2 id="unmatched-title" className="mb-1 text-lg font-bold">Khoản VNPay cần đối soát ({items.length})</h2>
             <p className="mb-3 text-sm text-muted-foreground">
                 Tiền đã nhận nhưng chưa ghi vào hóa đơn và chưa tính vào doanh thu.

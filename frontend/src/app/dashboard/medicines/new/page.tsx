@@ -60,7 +60,7 @@ export default function NewMedicinePage() {
     };
 
     return (
-        <div className="p-6 max-w-3xl mx-auto">
+        <div className="p-5 max-w-3xl">
             <Card
                 title="Thêm thuốc mới"
                 bordered={false}

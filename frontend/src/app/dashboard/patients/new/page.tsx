@@ -77,7 +77,7 @@ export default function AddPatientPage() {
 
 
   return (
-    <div className="p-6 max-w-3xl mx-auto">
+    <div className="p-5 max-w-3xl">
       <Card
         title="Thêm bệnh nhân mới"
         bordered={false}

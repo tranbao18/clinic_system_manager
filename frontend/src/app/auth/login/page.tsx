@@ -138,8 +138,8 @@ export default function LoginPage() {
     <main className="flex min-h-screen items-center justify-center bg-background p-4">
       {contextHolder}
 
-      <div className="grid w-full max-w-5xl overflow-hidden rounded-2xl border bg-white shadow-lg md:grid-cols-2">
-        <section className="hidden flex-col justify-between gap-10 bg-primary p-10 text-white md:flex">
+      <div className="grid w-full max-w-4xl overflow-hidden rounded-xl border bg-white md:grid-cols-2">
+        <section className="hidden flex-col justify-between gap-10 bg-foreground p-10 text-white md:flex">
           <div>
             <p className="font-heading text-subhead">Phòng Khám Bảo Phát</p>
             <p>Quản lý phòng khám & thuốc</p>
@@ -154,13 +154,13 @@ export default function LoginPage() {
           </ul>
         </section>
 
-        <section className="p-6 sm:p-10">
-          <img src="/logo_phong_kham.png" alt="Logo Phòng khám Bảo Phát" className="mb-6 h-14 w-14 object-contain" />
+        <section className="p-5 sm:p-10">
+          <img src="/logo_phong_kham.png" alt="Logo Phòng khám Bảo Phát" className="mb-5 h-14 w-14 object-contain" />
           <h1 className="text-headline">Đăng nhập hệ thống</h1>
           <p className="mb-8 text-muted-foreground">Nhập tài khoản phòng khám để tiếp tục</p>
 
           <form
-            className="space-y-6"
+            className="space-y-5"
             onSubmit={(e) => {
               e.preventDefault();
               handleLogin();
@@ -209,7 +209,7 @@ export default function LoginPage() {
         centered
         width={440}
       >
-        <p className="mb-6 text-muted-foreground">
+        <p className="mb-5 text-muted-foreground">
           Nhập tên đăng nhập và email của bạn để nhận hướng dẫn khôi phục mật khẩu.
         </p>
         <form

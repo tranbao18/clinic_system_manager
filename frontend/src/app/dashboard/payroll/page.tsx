@@ -7,7 +7,6 @@ import {
     Table,
     Button,
     Input,
-    Spin,
     message,
     Space,
     Popconfirm,
@@ -22,6 +21,8 @@ import type { UploadFile } from "antd";
 import { useRouter } from "next/navigation";
 import PayrollService, { Payroll } from "@/lib/services/payrollService";
 import { EditOutlined, DeleteOutlined, PlusOutlined, MailOutlined, SendOutlined, FileExcelOutlined, UploadOutlined } from "@ant-design/icons";
+import { EmptyState, ListSkeleton } from "@/components/ListState";
+import BulkActionBar from "@/components/BulkActionBar";
 
 const { Text } = Typography;
 
@@ -38,6 +39,7 @@ export default function PayrollPage() {
     const [payrolls, setPayrolls] = useState<PayrollTableItem[]>([]);
     const [searchText, setSearchText] = useState("");
     const [loading, setLoading] = useState(true);
+    const [loadFailed, setLoadFailed] = useState(false);
     const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
     const [sendingEmail, setSendingEmail] = useState(false);
     const [sendingEmailIds, setSendingEmailIds] = useState<Set<string>>(new Set());
@@ -80,6 +82,7 @@ export default function PayrollPage() {
 
     const fetchPayrolls = async () => {
         try {
+            setLoadFailed(false);
             setLoading(true);
             const data = await PayrollService.getAll();
 
@@ -119,6 +122,7 @@ export default function PayrollPage() {
             const activePayrolls = payrollsWithEmployee.filter((p) => !p.disabled);
             setPayrolls(activePayrolls);
         } catch (error: any) {
+            setLoadFailed(true);
             message.error("Không thể tải danh sách bảng lương: " + error.message);
         } finally {
             setLoading(false);
@@ -379,7 +383,7 @@ export default function PayrollPage() {
             dataIndex: "net_salary",
             key: "net_salary",
             render: (value: number) => (
-                <strong className="text-primary">
+                <strong className="text-foreground">
                     {formatCurrency(value)} đ
                 </strong>
             ),
@@ -461,8 +465,8 @@ export default function PayrollPage() {
 
     return (
         <Layout style={{ minHeight: "100vh" }}>
-            <Content className="p-6">
-                <div className="flex flex-wrap justify-between items-center gap-4 mb-6">
+            <Content className="p-5">
+                <div className="flex flex-wrap justify-between items-center gap-4 mb-5">
                     <h1 className="text-headline">Quản lý Bảng lương</h1>
                     <Space wrap>
                         <Search
@@ -471,16 +475,6 @@ export default function PayrollPage() {
                             style={{ width: 300 }}
                             allowClear
                         />
-                        {selectedRowKeys.length > 0 && (
-                            <Button
-                                type="primary"
-                                icon={<SendOutlined />}
-                                onClick={handleSendBulkEmail}
-                                loading={sendingEmail}
-                            >
-                                Gửi email {selectedRowKeys.length} bảng lương đã chọn
-                            </Button>
-                        )}
                         {(role === "admin" || role === "accountant") && (
                             <>
                                 <Button
@@ -501,17 +495,33 @@ export default function PayrollPage() {
                     </Space>
                 </div>
 
-                <Table
-                    rowSelection={rowSelection}
-                    columns={columns}
-                    dataSource={filteredPayrolls}
-                    loading={loading}
-                    pagination={{
-                        pageSize: 10,
-                        showSizeChanger: true,
-                        showTotal: (total) => `Tổng ${total} bảng lương`,
-                    }}
-                />
+                {loading && payrolls.length === 0 ? (
+                    <ListSkeleton />
+                ) : (
+                    <Table
+                        rowSelection={rowSelection}
+                        columns={columns}
+                        locale={{ emptyText: <EmptyState noun="bảng lương" failed={loadFailed} filtered={payrolls.length > 0} action={role === "admin" || role === "accountant" ? { label: "Tạo bảng lương", onClick: () => router.push("/dashboard/payroll/new") } : undefined} /> }}
+                        dataSource={filteredPayrolls}
+                        loading={loading}
+                        pagination={{
+                            pageSize: 10,
+                            showSizeChanger: true,
+                            showTotal: (total) => `Tổng ${total} bảng lương`,
+                        }}
+                    />
+                )}
+
+                <BulkActionBar count={selectedRowKeys.length} noun="bảng lương" onClear={() => setSelectedRowKeys([])}>
+                    <Button
+                        type="primary"
+                        icon={<SendOutlined />}
+                        onClick={handleSendBulkEmail}
+                        loading={sendingEmail}
+                    >
+                        Gửi email
+                    </Button>
+                </BulkActionBar>
 
                 {/* Modal Import */}
                 <Modal

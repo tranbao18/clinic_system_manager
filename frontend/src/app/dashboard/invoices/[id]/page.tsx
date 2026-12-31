@@ -6,7 +6,6 @@ import { useParams, useRouter } from "next/navigation";
 import {
     Button,
     Form,
-    Spin,
     message,
     Card,
     Row,
@@ -39,6 +38,7 @@ import {
     createVNPayQR,
     Payment,
 } from "@/lib/services/paymentService";
+import { PageSkeleton } from "@/components/ListState";
 
 const { Title, Text } = Typography;
 const { Option } = Select;
@@ -407,9 +407,7 @@ export default function InvoiceDetailPage() {
 
     if (loading) {
         return (
-            <div style={{ padding: "24px", textAlign: "center" }}>
-                <Spin size="large" />
-            </div>
+            <PageSkeleton />
         );
     }
 
@@ -458,7 +456,7 @@ export default function InvoiceDetailPage() {
                                     : "N/A"}
                             </Descriptions.Item>
                             <Descriptions.Item label="Tổng tiền">
-                                <Text strong className="!text-lg !text-primary">
+                                <Text strong className="!text-lg !text-foreground">
                                     {invoice.total_amount?.toLocaleString("vi-VN")} đ
                                 </Text>
                             </Descriptions.Item>

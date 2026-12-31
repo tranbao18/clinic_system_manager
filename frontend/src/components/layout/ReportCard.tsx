@@ -19,7 +19,7 @@ export default function ReportCard({ title, value, icon }: ReportCardProps) {
                     <p className="font-heading text-2xl font-bold">{value}</p>
                 </div>
                 {icon && (
-                    <div aria-hidden className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-primary-50 text-2xl text-primary">
+                    <div aria-hidden className="flex size-9 shrink-0 items-center justify-center rounded-md bg-muted text-lg text-muted-foreground">
                         {icon}
                     </div>
                 )}

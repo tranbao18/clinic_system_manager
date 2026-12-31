@@ -186,7 +186,7 @@ export default function NewEmployeePage() {
   return (
     <Layout style={{ minHeight: "100vh" }}>
       <Content className="p-8">
-        <Card title="Thêm Nhân viên mới" className="max-w-3xl mx-auto">
+        <Card title="Thêm Nhân viên mới" className="max-w-3xl">
           <Form
             form={form}
             layout="vertical"

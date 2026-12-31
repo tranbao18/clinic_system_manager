@@ -7,7 +7,6 @@ import {
     Button,
     Popconfirm,
     message,
-    Spin,
     Space,
     Modal,
     Upload,
@@ -24,12 +23,15 @@ import {
     MedicineImport,
 } from "@/lib/services/medicineImportsService";
 import dayjs from "dayjs";
+import { EmptyState, ListSkeleton } from "@/components/ListState";
+import BulkActionBar from "@/components/BulkActionBar";
 
 const { Text } = Typography;
 
 export default function MedicineImportsPage() {
     const [imports, setImports] = useState<MedicineImport[]>([]);
     const [loading, setLoading] = useState(true);
+    const [loadFailed, setLoadFailed] = useState(false);
     const [role, setRole] = useState<string>("");
     const [importModalVisible, setImportModalVisible] = useState(false);
     const [importing, setImporting] = useState(false);
@@ -48,10 +50,12 @@ export default function MedicineImportsPage() {
     // TỰ VIẾT
     const fetchImports = async () => {
         try {
+            setLoadFailed(false);
             setLoading(true);
             const data = await getMedicineImports();
             setImports(data);
         } catch (error) {
+            setLoadFailed(true);
             console.error("Fetch medicine imports error:", error);
             message.error(error instanceof Error ? error.message : "Không thể tải danh sách nhập thuốc");
         } finally {
@@ -366,7 +370,7 @@ export default function MedicineImportsPage() {
     ];
 
     return (
-        <div className="p-6">
+        <div className="p-5">
             <h1 className="text-headline mb-4">Danh sách nhập thuốc</h1>
 
             <Space wrap className="mb-4">
@@ -388,33 +392,15 @@ export default function MedicineImportsPage() {
                         )}
                     </>
                 )}
-                {canDelete && selectedRowKeys.length > 0 && (
-                    <Popconfirm
-                        title={`Bạn có chắc chắn muốn xóa ${selectedRowKeys.length} nhập thuốc đã chọn?`}
-                        onConfirm={handleBatchDelete}
-                        okText="Xóa"
-                        cancelText="Hủy"
-                        okButtonProps={{ danger: true, loading: deleting }}
-                    >
-                        <Button
-                            danger
-                            icon={<DeleteOutlined />}
-                            loading={deleting}
-                        >
-                            Xóa đã chọn ({selectedRowKeys.length})
-                        </Button>
-                    </Popconfirm>
-                )}
             </Space>
 
             {loading ? (
-                <div className="flex justify-center items-center py-10">
-                    <Spin size="large" />
-                </div>
+                <ListSkeleton />
             ) : (
                 <Table
                     rowKey="_id"
                     columns={columns}
+                    locale={{ emptyText: <EmptyState noun="phiếu nhập thuốc" failed={loadFailed} action={canCreate ? { label: "Nhập thuốc", onClick: () => router.push("/dashboard/medicine-imports/new") } : undefined} /> }}
                     dataSource={imports}
                     pagination={{ pageSize: 10 }}
                     bordered
@@ -433,6 +419,24 @@ export default function MedicineImportsPage() {
                     }
                 />
             )}
+
+            <BulkActionBar count={selectedRowKeys.length} noun="phiếu nhập" onClear={() => setSelectedRowKeys([])}>
+                <Popconfirm
+                    title={`Bạn có chắc chắn muốn xóa ${selectedRowKeys.length} nhập thuốc đã chọn?`}
+                    onConfirm={handleBatchDelete}
+                    okText="Xóa"
+                    cancelText="Hủy"
+                    okButtonProps={{ danger: true, loading: deleting }}
+                >
+                    <Button
+                        danger
+                        icon={<DeleteOutlined />}
+                        loading={deleting}
+                    >
+                        Xóa
+                    </Button>
+                </Popconfirm>
+            </BulkActionBar>
 
             {/* Modal Import */}
             <Modal

@@ -13,7 +13,7 @@
 
   body {
     @apply bg-background text-foreground font-sans text-base;
-    line-height: 1.6;
+    line-height: 1.5;
   }
 
   h1,
@@ -31,7 +31,7 @@ button:focus-visible,
 [role="menuitem"]:focus-visible,
 .ant-btn.ant-btn:focus-visible {
   outline: none;
-  border-radius: 8px;
+  border-radius: 6px;
   box-shadow: var(--focus-ring);
 }
 
@@ -41,13 +41,26 @@ button:focus-visible,
   font-family: var(--font-heading), sans-serif;
 }
 
-.ant-card.ant-card-bordered {
-  box-shadow: theme("boxShadow.sm");
+/* Nút nhấc nhẹ khi rê chuột */
+.ant-btn:not(:disabled, .ant-btn-link, .ant-btn-text) {
+  transition: all 0.2s;
+}
+.ant-btn:not(:disabled, .ant-btn-link, .ant-btn-text):hover {
+  transform: translateY(-1px);
+}
+.ant-btn-primary:not(:disabled, .ant-btn-dangerous):hover {
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ant-btn.ant-btn:hover {
+    transform: none;
+  }
 }
 
 .ant-tag {
-  padding-block: 2px;
-  font-weight: 700;
+  padding: 1px 10px;
+  border-radius: 9999px;
+  font-weight: 500;
 }
 
 /* Bảng rộng hơn khung thì cuộn ngang trong bảng, không đẩy cả trang */
@@ -85,4 +98,19 @@ button:focus-visible,
     gap: 8px;
     padding-block: 8px;
   }
+
+  .ant-card .ant-card-head-title {
+    flex: 1 0 auto;
+    max-width: 100%;
+  }
+}
+
+/* Nút trong dòng bảng nhỏ hơn nút của trang để dòng không bị cao */
+.ant-table-wrapper .ant-table-tbody .ant-btn {
+  height: 32px;
+  padding-inline: 12px;
+}
+
+.ant-table-wrapper .ant-table-thead > tr > th.font-mono {
+  font-family: inherit;
 }

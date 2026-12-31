@@ -6,7 +6,6 @@ import {
     Button,
     Popconfirm,
     message,
-    Spin,
     Input,
     Space,
     Tag,
@@ -23,6 +22,7 @@ import {
 } from "@/lib/services/medicalRecordService";
 import { UndoOutlined, ArrowLeftOutlined, DeleteOutlined } from "@ant-design/icons";
 import dayjs from "dayjs";
+import { EmptyState, ListSkeleton } from "@/components/ListState";
 
 // Tên từ document đã populate; null (thuốc/bác sĩ đã bị xóa) → "—"
 const refName = (ref: unknown, key = "fullname"): string => {
@@ -39,6 +39,7 @@ export default function DisabledMedicalRecordsPage() {
     const [medicalRecords, setMedicalRecords] = useState<MedicalRecord[]>([]);
     const [filteredMedicalRecords, setFilteredMedicalRecords] = useState<MedicalRecord[]>([]);
     const [loading, setLoading] = useState(true);
+    const [loadFailed, setLoadFailed] = useState(false);
     const [searchText, setSearchText] = useState("");
     const [role, setRole] = useState<string>("");
     const [roleLoaded, setRoleLoaded] = useState(false);
@@ -63,11 +64,13 @@ export default function DisabledMedicalRecordsPage() {
     // TỰ VIẾT
     const fetchMedicalRecords = async () => {
         try {
+            setLoadFailed(false);
             setLoading(true);
             const data = await getDisabledMedicalRecords();
             setMedicalRecords(data);
             setFilteredMedicalRecords(data);
         } catch (error: any) {
+            setLoadFailed(true);
             console.error("Fetch disabled medical records error:", error);
             message.error(error?.message || "Không thể tải danh sách hồ sơ y tế đã xóa");
         } finally {
@@ -209,7 +212,7 @@ export default function DisabledMedicalRecordsPage() {
 
     // TỰ VIẾT
     return (
-        <div className="p-6">
+        <div className="p-5">
             <div className="flex justify-between items-center mb-4">
                 <div>
                     <Button
@@ -238,13 +241,12 @@ export default function DisabledMedicalRecordsPage() {
                     Chỉ Admin được xem và khôi phục hồ sơ y tế đã xóa.
                 </div>
             ) : loading ? (
-                <div className="flex justify-center items-center py-10">
-                    <Spin size="large" />
-                </div>
+                <ListSkeleton />
             ) : (
                 <Table
                     rowKey="_id"
                     columns={columns}
+                    locale={{ emptyText: <EmptyState noun="hồ sơ y tế" failed={loadFailed} filtered={medicalRecords.length > 0} trash /> }}
                     dataSource={filteredMedicalRecords}
                     pagination={{ pageSize: 10 }}
                     bordered

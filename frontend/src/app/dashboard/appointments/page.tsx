@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import CalendarLayout from "@/components/layout/CalendarLayout";
 import { getPatients } from "@/lib/services/patientsService";
 import { getAuthHeaderClient } from "@/lib/authHeaderClient";
+import type { PatientOption } from "@/components/PatientSelect";
 
 type Appointment = {
     id: string;
@@ -24,10 +25,7 @@ type Doctor = {
     position: string;
 };
 
-type Patient = {
-    _id: string;
-    fullname: string;
-};
+type Patient = PatientOption;
 
 // Không còn SSE (triển khai serverless) → làm mới lịch hẹn định kỳ
 const APPOINTMENTS_POLL_MS = 60000;
@@ -121,6 +119,8 @@ export default function AppointmentsPage() {
                             mappedPatients = patientsList.map((p: any) => ({
                                 _id: String(p._id),
                                 fullname: p.fullname,
+                                phone: p.phone,
+                                dob: p.dob,
                             }));
                             setPatients(mappedPatients);
                         } catch (error) {
@@ -268,6 +268,8 @@ export default function AppointmentsPage() {
             const mappedPatients = patientsRes.map((p: any) => ({
                 _id: String(p._id),
                 fullname: p.fullname,
+                phone: p.phone,
+                dob: p.dob,
             }));
             setPatients(mappedPatients);
 
@@ -375,7 +377,7 @@ export default function AppointmentsPage() {
 
 
     return (
-        <div className="p-6">
+        <div className="p-5">
             <div className="mb-4 flex justify-between items-center">
                 <h1 className="text-headline">Lịch hẹn</h1>
             </div>

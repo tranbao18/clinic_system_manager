@@ -8,8 +8,9 @@ import {
     MedicineBoxOutlined,
 } from "@ant-design/icons";
 import ReportCharts from "@/components/ReportCharts";
-import { Spin, Select, Button, InputNumber, Modal } from "antd";
+import { Select, Button, InputNumber, Modal } from "antd";
 import { getAuthHeaderClient, handleAuthRedirect } from "@/lib/authHeaderClient";
+import { ListSkeleton } from "@/components/ListState";
 
 interface InventoryItem {
     medicine_id: string;
@@ -247,17 +248,15 @@ export default function ReportsPage() {
     ];
 
     return (
-        <div className="p-6">
-            <h1 className="text-headline mb-6">Báo cáo tổng quan</h1>
+        <div className="p-5">
+            <h1 className="text-headline mb-5">Báo cáo tổng quan</h1>
 
             {loading ? (
-                <div className="flex justify-center items-center py-20">
-                    <Spin size="large" />
-                </div>
+                <ListSkeleton />
             ) : (
                 <>
                     {/* Export selector + button */}
-                    <div className="flex flex-wrap items-center gap-4 mb-6">
+                    <div className="flex flex-wrap items-center gap-4 mb-5">
                         <Select
                             value={reportType}
                             onChange={(val) => setReportType(val)}
@@ -307,7 +306,7 @@ export default function ReportsPage() {
                     </div>
 
                     {/* Cards */}
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-5">
                         {reportData.map((item, index) => (
                             <ReportCard
                                 key={index}

@@ -11,7 +11,6 @@ import {
     InputNumber,
     DatePicker,
     Select,
-    Spin,
 } from "antd";
 import dayjs from "dayjs";
 import {
@@ -20,6 +19,7 @@ import {
 } from "@/lib/services/medicineImportsService";
 import { getMedicines, Medicine } from "@/lib/services/medicinesService";
 import EmployeesService from "@/lib/services/employeesService";
+import { PageSkeleton } from "@/components/ListState";
 
 export default function NewMedicineImportPage() {
     const router = useRouter();
@@ -127,14 +127,12 @@ export default function NewMedicineImportPage() {
 
     if (loading) {
         return (
-            <div className="flex justify-center items-center py-10">
-                <Spin size="large" />
-            </div>
+            <PageSkeleton />
         );
     }
     // TỰ VIẾT
     return (
-        <div className="p-6 max-w-3xl mx-auto">
+        <div className="p-5 max-w-3xl">
             <Card
                 title="Nhập thuốc mới"
             >
