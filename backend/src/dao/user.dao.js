@@ -6,10 +6,14 @@ import crypto from "crypto";
 import User from "../models/user.model.js";
 import TokenBlacklist from "../models/token-blacklist.model.js";
 import BaseDAO from './base.dao.js';
+import { countAttempt, clearAttempts } from '../utils/attempt-limit.js';
 
 let usersModel = null;
 
 const RESET_TOKEN_TTL_MS = 30 * 60 * 1000; // link đặt lại mật khẩu có hạn 30 phút
+const LOGIN_LIMIT = { max: 5, windowMs: 15 * 60 * 1000 };
+const FORGOT_LIMIT = { max: 3, windowMs: 60 * 60 * 1000 };
+const loginKey = (username) => `login:${username}`;
 const hashResetToken = (token) => crypto.createHash("sha256").update(token).digest("hex");
 const escapeHtml = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -309,10 +313,12 @@ class UserDAO extends BaseDAO {
       if (!usersModel) throw new Error('Users DAO has not been initialized. Call injectDB(conn) first.');
       const invalid = () => Object.assign(new Error('Username hoặc password không đúng'), { status: 401 });
 
+      await countAttempt(loginKey(username), LOGIN_LIMIT);
       const user = await usersModel.findOne({ username: String(username) }).exec();
       if (!user) throw invalid();
       const match = await bcrypt.compare(String(password), user.password_hash);
       if (!match) throw invalid();
+      await clearAttempts(loginKey(username));
       if (user.disabled) {
         throw Object.assign(new Error('Tài khoản đã bị vô hiệu hóa'), { status: 403 });
       }
@@ -391,6 +397,8 @@ class UserDAO extends BaseDAO {
       { new: true }
     );
 
+    await clearAttempts(loginKey(user.username)); // mật khẩu cũ đã bỏ, không giữ khóa của các lần thử sai trước đó
+
     // Lấy email và fullname nhân viên
     let email = null;
     let fullname = "";
@@ -433,6 +441,7 @@ class UserDAO extends BaseDAO {
       message: "Nếu thông tin chính xác, email hướng dẫn đặt lại mật khẩu đã được gửi.",
     };
 
+    await countAttempt(`forgot:${username}`, FORGOT_LIMIT);
     const user = await usersModel.findOne({ username: String(username) }).populate("employee_id").exec();
     const employeeEmail = user?.employee_id?.email;
     const matches =

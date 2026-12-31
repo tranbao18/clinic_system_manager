@@ -2,6 +2,8 @@ import EmployeeDAO from "../dao/employee.dao.js";
 import UserDAO from "../dao/user.dao.js";
 import User from "../models/user.model.js";
 import notificationDao from "../dao/notification.dao.js";
+import Employee from "../models/employee.model.js";
+import withDocLock from "../utils/doc-lock.js";
 
 import errorStatus from '../utils/error-status.js';
 const DEFAULT_SHIFT_START = "08:00";
@@ -47,21 +49,30 @@ const toMinutes = (time) => {
 
 const isBlank = (v) => v === undefined || v === null || v === "";
 
-// Chuẩn hóa + kiểm tra shift_schedule. Nhận mảng [{ date, start, end }] / mảng chuỗi ngày /
-// object key theo ngày { "2025-10-23": { start, end } }. Trả { items } hoặc { error }.
-// Ca qua đêm (end < start, vd 22:00-06:00) hợp lệ vì frontend cho phép; start === end thì không.
-function parseShiftSchedule(raw) {
-    let entries;
+// Đưa các dạng lưu của shift_schedule về danh sách ca: mảng [{ date, start, end }] / mảng chuỗi ngày /
+// object key theo ngày { "2025-10-23": { start, end } }. Dạng khác -> null
+function toShiftEntries(raw) {
     if (Array.isArray(raw)) {
-        entries = raw.map((item) => (typeof item === "string" ? { date: item } : item));
-    } else if (raw && typeof raw === "object") {
-        entries = Object.keys(raw).map((date) => {
+        return raw.map((item) => (typeof item === "string" ? { date: item } : item));
+    }
+    if (raw && typeof raw === "object") {
+        return Object.keys(raw).map((date) => {
             const val = raw[date];
             return val && typeof val === "object" ? { date, start: val.start, end: val.end } : { date };
         });
-    } else {
-        return { error: "shift_schedule phải là danh sách ca trực" };
     }
+    return null;
+}
+
+// Hai ca là một nếu cùng ngày và giờ (thiếu giờ thì tính theo giờ mặc định, giống frontend)
+const shiftKey = (s) =>
+    [s?.date ?? s?.day ?? s?.dateStr, s?.start || DEFAULT_SHIFT_START, s?.end || DEFAULT_SHIFT_END].join(" ");
+
+// Chuẩn hóa + kiểm tra shift_schedule. Trả { items } hoặc { error }.
+// Ca qua đêm (end < start, vd 22:00-06:00) hợp lệ vì frontend cho phép; start === end thì không.
+function parseShiftSchedule(raw) {
+    const entries = toShiftEntries(raw);
+    if (!entries) return { error: "shift_schedule phải là danh sách ca trực" };
 
     const items = [];
     for (let i = 0; i < entries.length; i++) {
@@ -314,6 +325,47 @@ class ScheduleController {
             return res.json(result);
         } catch (err) {
             console.error("ScheduleController.update error:", err);
+            return res.status(errorStatus(err)).json({ error: err.message });
+        }
+    }
+
+    // PATCH /api/schedules/:employee_id - Thêm, sửa hoặc xóa đúng 1 ca (chỉ Admin)
+    // Body { shift } = thêm, { original, shift } = sửa, { original } = xóa.
+    // Ghép vào lịch đang có trong DB nên client giữ dữ liệu cũ/thiếu cũng không ghi đè mất các ca khác.
+    async changeShift(req, res) {
+        try {
+            const { employee_id } = req.params;
+            const { original, shift } = req.body || {};
+
+            if (!OBJECT_ID_RE.test(employee_id)) {
+                return res.status(400).json({ error: "employee_id không hợp lệ" });
+            }
+            if (!original && !shift) {
+                return res.status(400).json({ error: "Thiếu ca trực cần thay đổi" });
+            }
+
+            const result = await withDocLock(Employee, employee_id, async () => {
+                const employee = await EmployeeDAO.findById(employee_id);
+                let items = toShiftEntries(employee.shift_schedule) || [];
+
+                if (original) {
+                    const index = items.findIndex((item) => shiftKey(item) === shiftKey(original));
+                    if (index < 0) {
+                        throw Object.assign(new Error("Ca trực này không còn tồn tại. Vui lòng tải lại trang."), { status: 409 });
+                    }
+                    items = items.filter((_, i) => i !== index);
+                }
+                // Xóa ca thì không kiểm tra lại phần còn lại, để lịch cũ đang trùng giờ vẫn gỡ được từng ca
+                if (shift) {
+                    const parsed = parseShiftSchedule([...items, shift]);
+                    if (parsed.error) throw Object.assign(new Error(parsed.error), { status: 400 });
+                    items = parsed.items;
+                }
+                return saveSchedule(employee_id, items, req.body);
+            });
+            return res.json(result);
+        } catch (err) {
+            console.error("ScheduleController.changeShift error:", err);
             return res.status(errorStatus(err)).json({ error: err.message });
         }
     }

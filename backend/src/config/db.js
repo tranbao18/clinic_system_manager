@@ -12,8 +12,14 @@ import PaymentDAO from '../dao/payment.dao.js';
 import PayrollDAO from '../dao/payroll.dao.js';
 import PurchasetransactionDAO from '../dao/purchase-transaction.dao.js';
 import UserDAO from '../dao/user.dao.js';
+import { getFieldKey } from '../utils/crypto-field.js';
 
 export default async function connectDB() {
+  // Khóa sai định dạng -> getFieldKey ném lỗi ở mọi môi trường; thiếu khóa thì chỉ chặn trên production
+  if (!getFieldKey() && process.env.NODE_ENV === 'production') {
+    throw new Error('Thiếu FIELD_ENCRYPTION_KEY: dừng khởi động để không lưu dữ liệu bệnh nhân dạng không mã hóa');
+  }
+
   try {
     await mongoose.connect(process.env.MONGO_URI, {
       dbName: process.env.MONGO_DB_NAME,

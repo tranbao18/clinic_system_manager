@@ -9,6 +9,8 @@ import validator from '../validators/payment.validator.js';
 router.post('/', auth(["Admin", "Accountant"]), validator.createPayment(), validate, ctrl.create);
 
 router.get('/', auth(["Admin", "Accountant"]), ctrl.findAll);
+router.get('/unmatched', auth(["Admin", "Accountant"]), ctrl.findUnmatched);
+router.put('/unmatched/:id', auth(["Admin", "Accountant"]), ctrl.resolveUnmatched);
 router.get('/invoice/:invoiceId', auth(["Admin", "Accountant"]), ctrl.findByInvoiceId);
 router.get('/:id', auth(["Admin", "Accountant"]), ctrl.findById);
 

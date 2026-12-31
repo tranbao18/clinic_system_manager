@@ -1,6 +1,7 @@
 import dao from '../dao/payment.dao.js';
 import Payment from '../models/payment.model.js';
 import PaymentService from '../services/payment.service.js';
+import UnmatchedPaymentService from '../services/unmatched-payment.service.js';
 import pickFields from '../utils/pick-fields.js';
 
 import errorStatus from '../utils/error-status.js';
@@ -46,6 +47,23 @@ class PaymentController {
         disabled: false
       }).sort({ date: -1 });
       res.json(payments);
+    } catch (err) {
+      res.status(errorStatus(err)).json({ error: err.message });
+    }
+  }
+
+  // Khoản VNPay đã nhận tiền nhưng chưa khớp hóa đơn
+  async findUnmatched(req, res) {
+    try {
+      res.json(await UnmatchedPaymentService.findPending());
+    } catch (err) {
+      res.status(errorStatus(err)).json({ error: err.message });
+    }
+  }
+
+  async resolveUnmatched(req, res) {
+    try {
+      res.json(await UnmatchedPaymentService.resolve(req.params.id, req.body?.status, req.user.sub));
     } catch (err) {
       res.status(errorStatus(err)).json({ error: err.message });
     }

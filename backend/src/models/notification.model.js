@@ -6,7 +6,7 @@ const notificationSchema = new Schema({
   recipient_role: { type: String, enum: ['Admin', 'Doctor', 'Nurse', 'Receptionist', 'Accountant', 'Pharmacist'], required: true },
   type: {
     type: String,
-    enum: ['appointment_created', 'medical_record_created', 'invoice_created', 'payment_created', 'appointment_completed', 'schedule_updated'],
+    enum: ['appointment_created', 'medical_record_created', 'invoice_created', 'payment_created', 'appointment_completed', 'schedule_updated', 'payment_unmatched'],
     required: true
   },
   title: { type: String, required: true },
