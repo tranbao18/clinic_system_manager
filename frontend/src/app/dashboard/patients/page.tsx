@@ -6,7 +6,6 @@ import {
     Button,
     Popconfirm,
     message,
-    Spin,
     Input,
     Select,
     Space,
@@ -14,6 +13,7 @@ import {
 import type { ColumnsType } from "antd/es/table";
 import { useRouter } from "next/navigation";
 import { getPatients, deletePatient } from "@/lib/services/patientsService";
+import { EmptyState, ListSkeleton } from "@/components/ListState";
 
 const { Search } = Input;
 const { Option } = Select;
@@ -39,6 +39,7 @@ export default function PatientsPage() {
     const [patients, setPatients] = useState<Patient[]>([]);
     const [filteredPatients, setFilteredPatients] = useState<Patient[]>([]);
     const [loading, setLoading] = useState(true);
+    const [loadFailed, setLoadFailed] = useState(false);
     const [searchText, setSearchText] = useState("");
     const [genderFilter, setGenderFilter] = useState<string | null>(null);
     const [role, setRole] = useState<string>("");
@@ -47,6 +48,7 @@ export default function PatientsPage() {
     // TỰ VIẾT
     const fetchPatients = async () => {
         try {
+            setLoadFailed(false);
             setLoading(true);
             const res = await fetch("/api/patients", { cache: "no-store" });
             const data = await res.json().catch(() => null);
@@ -64,6 +66,7 @@ export default function PatientsPage() {
             setPatients(mappedList);
             setFilteredPatients(mappedList);
         } catch (error: any) {
+            setLoadFailed(true);
             console.error("Fetch patients error:", error);
             message.error(error?.message || "Không thể tải danh sách bệnh nhân");
         } finally {
@@ -196,7 +199,7 @@ export default function PatientsPage() {
     ];
     // TỰ VIẾT
     return (
-        <div className="p-6">
+        <div className="p-5">
             <h1 className="text-headline mb-4">Danh sách bệnh nhân</h1>
 
             <Space className="mb-4 flex flex-wrap" align="center">
@@ -237,13 +240,12 @@ export default function PatientsPage() {
             </Space>
 
             {loading ? (
-                <div className="flex justify-center items-center py-10">
-                    <Spin size="large" />
-                </div>
+                <ListSkeleton />
             ) : (
                 <Table
                     rowKey="_id"
                     columns={columns}
+                    locale={{ emptyText: <EmptyState noun="bệnh nhân" failed={loadFailed} filtered={patients.length > 0} action={canCreate ? { label: "Thêm bệnh nhân", onClick: () => router.push("/dashboard/patients/new") } : undefined} /> }}
                     dataSource={filteredPatients}
                     pagination={{ pageSize: 8 }}
                 />

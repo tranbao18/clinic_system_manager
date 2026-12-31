@@ -7,7 +7,6 @@ import {
     Button,
     Popconfirm,
     message,
-    Spin,
     Input,
     Space,
 } from "antd";
@@ -15,6 +14,8 @@ import type { ColumnsType } from "antd/es/table";
 import { useRouter } from "next/navigation";
 import { getDisabledPatients, restorePatient, deletePatient, Patient } from "@/lib/services/patientsService";
 import { UndoOutlined, ArrowLeftOutlined } from "@ant-design/icons";
+import { EmptyState, ListSkeleton } from "@/components/ListState";
+import BulkActionBar from "@/components/BulkActionBar";
 
 const { Search } = Input;
 
@@ -31,12 +32,14 @@ export default function DisabledPatientsPage() {
     const [selectedRowKeys, setSelectedRowKeys] = useState<string[]>([]);
     const [bulkDeleting, setBulkDeleting] = useState(false);
     const [loading, setLoading] = useState(true);
+    const [loadFailed, setLoadFailed] = useState(false);
     const [searchText, setSearchText] = useState("");
     const router = useRouter();
 
     // TỰ VIẾT
     const fetchPatients = async () => {
         try {
+            setLoadFailed(false);
             setLoading(true);
             const data = await getDisabledPatients();
 
@@ -48,6 +51,7 @@ export default function DisabledPatientsPage() {
             setPatients(mappedList);
             setFilteredPatients(mappedList);
         } catch (error) {
+            setLoadFailed(true);
             console.error("Fetch disabled patients error:", error);
             message.error("Không thể tải danh sách bệnh nhân đã xóa");
         } finally {
@@ -192,7 +196,7 @@ export default function DisabledPatientsPage() {
     ];
     // TỰ VIẾT
     return (
-        <div className="p-6">
+        <div className="p-5">
             <div className="flex justify-between items-center mb-4">
                 <div>
                     <Button
@@ -215,28 +219,10 @@ export default function DisabledPatientsPage() {
                     onSearch={onSearch}
                     style={{ width: 300 }}
                 />
-                <div className="ml-4">
-                    <Popconfirm
-                        title={() => `Bạn có chắc chắn muốn xóa vĩnh viễn ${selectedRowKeys.length} bệnh nhân đã chọn?`}
-                        onConfirm={handleBulkPermanentDelete}
-                        okText="Xóa vĩnh viễn"
-                        cancelText="Hủy"
-                        okButtonProps={{ loading: bulkDeleting }}
-                    >
-                        <Button
-                            danger
-                            disabled={selectedRowKeys.length === 0}
-                        >
-                            Xóa vĩnh viễn (hàng loạt)
-                        </Button>
-                    </Popconfirm>
-                </div>
             </Space>
 
             {loading ? (
-                <div className="flex justify-center items-center py-10">
-                    <Spin size="large" />
-                </div>
+                <ListSkeleton />
             ) : (
                 <Table
                     rowKey="_id"
@@ -248,11 +234,26 @@ export default function DisabledPatientsPage() {
                         }),
                     }}
                     columns={columns}
+                    locale={{ emptyText: <EmptyState noun="bệnh nhân" failed={loadFailed} filtered={patients.length > 0} trash /> }}
                     dataSource={filteredPatients}
                     pagination={{ pageSize: 8 }}
                     bordered
                 />
             )}
+
+            <BulkActionBar count={selectedRowKeys.length} noun="bệnh nhân" onClear={() => setSelectedRowKeys([])}>
+                <Popconfirm
+                    title={() => `Bạn có chắc chắn muốn xóa vĩnh viễn ${selectedRowKeys.length} bệnh nhân đã chọn?`}
+                    onConfirm={handleBulkPermanentDelete}
+                    okText="Xóa vĩnh viễn"
+                    cancelText="Hủy"
+                    okButtonProps={{ loading: bulkDeleting }}
+                >
+                    <Button danger>
+                        Xóa vĩnh viễn
+                    </Button>
+                </Popconfirm>
+            </BulkActionBar>
         </div>
     );
     // 

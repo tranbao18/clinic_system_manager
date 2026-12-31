@@ -7,7 +7,6 @@ import {
     Button,
     Popconfirm,
     message,
-    Spin,
     Input,
     Space,
     Tag,
@@ -16,6 +15,8 @@ import type { ColumnsType } from "antd/es/table";
 import { useRouter } from "next/navigation";
 import { getDisabledMedicines, restoreMedicine, hardDeleteMedicine, hardDeleteMedicines, Medicine } from "@/lib/services/medicinesService";
 import { UndoOutlined, ArrowLeftOutlined } from "@ant-design/icons";
+import { EmptyState, ListSkeleton } from "@/components/ListState";
+import BulkActionBar from "@/components/BulkActionBar";
 
 const { Search } = Input;
 
@@ -33,18 +34,21 @@ export default function DisabledMedicinesPage() {
     const [selectedRowKeys, setSelectedRowKeys] = useState<string[]>([]);
     const [deletingIds, setDeletingIds] = useState<string[]>([]);
     const [loading, setLoading] = useState(true);
+    const [loadFailed, setLoadFailed] = useState(false);
     const [searchText, setSearchText] = useState("");
     const router = useRouter();
 
     // TỰ VIẾT
     const fetchMedicines = async () => {
         try {
+            setLoadFailed(false);
             setLoading(true);
             const data = await getDisabledMedicines();
             setMedicines(data);
             // Bỏ các lựa chọn không còn trong Thùng rác
             setSelectedRowKeys((prev) => prev.filter((key) => data.some((m) => m._id === key)));
         } catch (error) {
+            setLoadFailed(true);
             console.error("Fetch disabled medicines error:", error);
             message.error(error instanceof Error ? error.message : "Không thể tải danh sách thuốc đã xóa");
         } finally {
@@ -206,7 +210,7 @@ export default function DisabledMedicinesPage() {
     ];
     // TỰ VIẾT
     return (
-        <div className="p-6">
+        <div className="p-5">
             <div className="flex justify-between items-center mb-4">
                 <div>
                     <Button
@@ -229,31 +233,15 @@ export default function DisabledMedicinesPage() {
                     onSearch={onSearch}
                     style={{ width: 300 }}
                 />
-                <div className="ml-4">
-                    <Popconfirm
-                        title="Xóa vĩnh viễn các thuốc đã chọn sẽ không thể khôi phục. Tiếp tục?"
-                        onConfirm={handleBulkPermanentDelete}
-                        okText="Xóa vĩnh viễn"
-                        cancelText="Hủy"
-                    >
-                        <Button
-                            danger
-                            disabled={selectedRowKeys.length === 0}
-                        >
-                            Xóa vĩnh viễn đã chọn
-                        </Button>
-                    </Popconfirm>
-                </div>
             </Space>
 
             {loading ? (
-                <div className="flex justify-center items-center py-10">
-                    <Spin size="large" />
-                </div>
+                <ListSkeleton />
             ) : (
                 <Table
                     rowKey="_id"
                     columns={columns}
+                    locale={{ emptyText: <EmptyState noun="thuốc" failed={loadFailed} filtered={medicines.length > 0} trash /> }}
                     dataSource={filteredMedicines}
                     pagination={{ pageSize: 10 }}
                     bordered
@@ -263,6 +251,19 @@ export default function DisabledMedicinesPage() {
                     }}
                 />
             )}
+
+            <BulkActionBar count={selectedRowKeys.length} noun="thuốc" onClear={() => setSelectedRowKeys([])}>
+                <Popconfirm
+                    title="Xóa vĩnh viễn các thuốc đã chọn sẽ không thể khôi phục. Tiếp tục?"
+                    onConfirm={handleBulkPermanentDelete}
+                    okText="Xóa vĩnh viễn"
+                    cancelText="Hủy"
+                >
+                    <Button danger>
+                        Xóa vĩnh viễn
+                    </Button>
+                </Popconfirm>
+            </BulkActionBar>
         </div>
     );
     // 

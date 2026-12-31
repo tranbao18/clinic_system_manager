@@ -6,7 +6,6 @@ import {
   Table,
   Button,
   Input,
-  Spin,
   message,
   Select,
   Popconfirm,
@@ -15,6 +14,7 @@ import type { ColumnsType } from "antd/es/table";
 import { useRouter } from "next/navigation";
 import dayjs from "dayjs";
 import EmployeesService from "@/lib/services/employeesService";
+import { EmptyState, ListSkeleton } from "@/components/ListState";
 
 const { Content } = Layout;
 const { Search } = Input;
@@ -48,6 +48,7 @@ export default function EmployeesPage() {
   const [searchText, setSearchText] = useState("");
   const [positionFilter, setPositionFilter] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const router = useRouter();
 
   // TỰ VIẾT
@@ -155,6 +156,7 @@ export default function EmployeesPage() {
   useEffect(() => {
     const fetchEmployees = async () => {
       try {
+        setLoadFailed(false);
         setLoading(true);
         const data = await EmployeesService.getAll();
         const mapped = data.map((e: any, index: number) => ({
@@ -171,6 +173,7 @@ export default function EmployeesPage() {
         }));
         setAllEmployees(mapped);
       } catch (err: any) {
+        setLoadFailed(true);
         message.error(err?.message || "Không thể tải danh sách nhân viên");
       } finally {
         setLoading(false);
@@ -182,7 +185,7 @@ export default function EmployeesPage() {
   return (
     <Layout style={{ minHeight: "100vh" }}>
       <Layout>
-        <Content className="p-6">
+        <Content className="p-5">
           <div className="flex flex-wrap justify-between items-center gap-4 mb-4">
             <h1 className="text-headline">Danh sách Nhân viên</h1>
             <div className="flex flex-wrap gap-2">
@@ -228,12 +231,11 @@ export default function EmployeesPage() {
           </div>
 
           {loading ? (
-            <div className="flex justify-center items-center py-10">
-              <Spin size="large" />
-            </div>
+            <ListSkeleton />
           ) : (
             <Table
               columns={columns}
+              locale={{ emptyText: <EmptyState noun="nhân viên" failed={loadFailed} filtered={allEmployees.length > 0} action={{ label: "Tạo nhân viên", onClick: () => router.push("/dashboard/employees/new") }} /> }}
               dataSource={employees}
               pagination={{ pageSize: 6, showSizeChanger: false }}
               bordered

@@ -26,7 +26,7 @@ const CLASSES: Record<string, string> = {
 
 export default function StatusTag({ color = "default", children }: { color?: string; children: React.ReactNode }) {
   return (
-    <Tag icon={ICONS[color] ?? <MinusCircleOutlined />} className={`!text-xs uppercase ${CLASSES[color] ?? "!text-muted-foreground"}`}>
+    <Tag icon={ICONS[color] ?? <MinusCircleOutlined />} className={`!text-xs ${CLASSES[color] ?? "!text-muted-foreground"}`}>
       {children}
     </Tag>
   );

@@ -8,7 +8,6 @@ import {
     Button,
     Popconfirm,
     message,
-    Spin,
     Input,
     Select,
     Space,
@@ -19,6 +18,7 @@ import { useRouter } from "next/navigation";
 import { EyeOutlined, DollarOutlined, DeleteOutlined } from "@ant-design/icons";
 import { getInvoices, deleteInvoice, Invoice } from "@/lib/services/invoiceService";
 import dayjs from "dayjs";
+import { EmptyState, ListSkeleton } from "@/components/ListState";
 
 const { Search } = Input;
 const { Option } = Select;
@@ -62,6 +62,7 @@ export default function InvoicesPage() {
     // Danh sách gốc (không lọc); danh sách hiển thị luôn được suy ra từ danh sách gốc + bộ lọc
     const [invoices, setInvoices] = useState<Invoice[]>([]);
     const [loading, setLoading] = useState(true);
+    const [loadFailed, setLoadFailed] = useState(false);
     const [searchText, setSearchText] = useState("");
     const [statusFilter, setStatusFilter] = useState<string | null>(null);
     const [role, setRole] = useState<string>("");
@@ -70,10 +71,12 @@ export default function InvoicesPage() {
     // TỰ VIẾT
     const fetchInvoices = async () => {
         try {
+            setLoadFailed(false);
             setLoading(true);
             const data = await getInvoices();
             setInvoices(data);
         } catch (error) {
+            setLoadFailed(true);
             console.error("Fetch invoices error:", error);
             message.error(error instanceof Error ? error.message : "Không thể tải danh sách hóa đơn");
         } finally {
@@ -264,17 +267,22 @@ export default function InvoicesPage() {
                 </Space>
             </Space>
 
-            <Table
-                columns={columns}
-                dataSource={filteredInvoices}
-                rowKey="_id"
-                loading={loading}
-                pagination={{
-                    pageSize: 10,
-                    showSizeChanger: true,
-                    showTotal: (total) => `Tổng ${total} hóa đơn`,
-                }}
-            />
+            {loading && invoices.length === 0 ? (
+                <ListSkeleton />
+            ) : (
+                <Table
+                    columns={columns}
+                    locale={{ emptyText: <EmptyState noun="hóa đơn" failed={loadFailed} filtered={invoices.length > 0} /> }}
+                    dataSource={filteredInvoices}
+                    rowKey="_id"
+                    loading={loading}
+                    pagination={{
+                        pageSize: 10,
+                        showSizeChanger: true,
+                        showTotal: (total) => `Tổng ${total} hóa đơn`,
+                    }}
+                />
+            )}
         </div>
     );
     // 

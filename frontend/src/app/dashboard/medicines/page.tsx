@@ -8,7 +8,6 @@ import {
     Button,
     Popconfirm,
     message,
-    Spin,
     Input,
     Select,
     Space,
@@ -23,6 +22,8 @@ import type { UploadFile } from "antd";
 import { useRouter } from "next/navigation";
 import { UploadOutlined, FileExcelOutlined, DeleteOutlined } from "@ant-design/icons";
 import { getMedicines, deleteMedicine, Medicine } from "@/lib/services/medicinesService";
+import { EmptyState, ListSkeleton } from "@/components/ListState";
+import BulkActionBar from "@/components/BulkActionBar";
 
 const { Search } = Input;
 const { Option } = Select;
@@ -41,6 +42,7 @@ export default function MedicinesPage() {
     // Danh sách gốc; danh sách hiển thị luôn suy ra từ danh sách gốc + ô tìm kiếm + danh mục
     const [medicines, setMedicines] = useState<Medicine[]>([]);
     const [loading, setLoading] = useState(true);
+    const [loadFailed, setLoadFailed] = useState(false);
     const [searchText, setSearchText] = useState("");
     const [categoryFilter, setCategoryFilter] = useState<string | null>(null);
     const [role, setRole] = useState<string>("");
@@ -60,10 +62,12 @@ export default function MedicinesPage() {
     // TỰ VIẾT
     const fetchMedicines = async () => {
         try {
+            setLoadFailed(false);
             setLoading(true);
             const data = await getMedicines();
             setMedicines(data);
         } catch (error) {
+            setLoadFailed(true);
             console.error("Fetch medicines error:", error);
             message.error(error instanceof Error ? error.message : "Không thể tải danh sách thuốc");
         } finally {
@@ -388,7 +392,7 @@ export default function MedicinesPage() {
     ];
 
     return (
-        <div className="p-6">
+        <div className="p-5">
             <h1 className="text-headline mb-4">Danh sách thuốc</h1>
 
             <Space className="mb-4 flex flex-wrap" align="center">
@@ -439,35 +443,17 @@ export default function MedicinesPage() {
                         >
                             Thùng rác
                         </Button>
-                        {selectedRowKeys.length > 0 && (
-                            <Popconfirm
-                                title={`Bạn có chắc chắn muốn xóa ${selectedRowKeys.length} thuốc đã chọn?`}
-                                onConfirm={handleBatchDelete}
-                                okText="Xóa"
-                                cancelText="Hủy"
-                                okButtonProps={{ danger: true, loading: deleting }}
-                            >
-                                <Button
-                                    danger
-                                    icon={<DeleteOutlined />}
-                                    loading={deleting}
-                                >
-                                    Xóa đã chọn ({selectedRowKeys.length})
-                                </Button>
-                            </Popconfirm>
-                        )}
                     </>
                 )}
             </Space>
 
             {loading ? (
-                <div className="flex justify-center items-center py-10">
-                    <Spin size="large" />
-                </div>
+                <ListSkeleton />
             ) : (
                 <Table
                     rowKey="_id"
                     columns={columns}
+                    locale={{ emptyText: <EmptyState noun="thuốc" failed={loadFailed} filtered={medicines.length > 0} action={canCreate ? { label: "Thêm thuốc", onClick: () => router.push("/dashboard/medicines/new") } : undefined} /> }}
                     dataSource={filteredMedicines}
                     pagination={{ pageSize: 10 }}
                     bordered
@@ -486,6 +472,24 @@ export default function MedicinesPage() {
                     }
                 />
             )}
+
+            <BulkActionBar count={selectedRowKeys.length} noun="thuốc" onClear={() => setSelectedRowKeys([])}>
+                <Popconfirm
+                    title={`Bạn có chắc chắn muốn xóa ${selectedRowKeys.length} thuốc đã chọn?`}
+                    onConfirm={handleBatchDelete}
+                    okText="Xóa"
+                    cancelText="Hủy"
+                    okButtonProps={{ danger: true, loading: deleting }}
+                >
+                    <Button
+                        danger
+                        icon={<DeleteOutlined />}
+                        loading={deleting}
+                    >
+                        Xóa
+                    </Button>
+                </Popconfirm>
+            </BulkActionBar>
 
             {/* Modal Import */}
             <Modal

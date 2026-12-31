@@ -24,6 +24,7 @@ import {
 import SchedulesService, { ScheduleItem, ShiftSchedule } from "@/lib/services/schedulesService";
 import { getAppointments, Appointment, toIdString } from "@/lib/services/appointmentsService";
 import EmployeesService from "@/lib/services/employeesService";
+import { PageSkeleton } from "@/components/ListState";
 
 interface ScheduleDetail extends ScheduleItem {
     employee_id: string;
@@ -402,19 +403,15 @@ export default function SchedulesPage() {
 
     if (loading) {
         return (
-            <div className="p-6">
-                <div className="flex items-center justify-center h-64">
-                    <div>Đang tải...</div>
-                </div>
-            </div>
+            <PageSkeleton />
         );
     }
 
     if (loadError) {
         return (
-            <div className="p-6">
+            <div className="p-5">
                 <h1 className="text-headline mb-4">{isAdmin ? "Quản lý lịch trực" : "Lịch trực của bạn"}</h1>
-                <Card role="alert" className="flex flex-col items-start gap-3 p-6">
+                <Card role="alert" className="flex flex-col items-start gap-3 p-5">
                     <p>Không tải được lịch trực: {loadError}</p>
                     <Button onClick={fetchSchedules}>Thử lại</Button>
                 </Card>
@@ -423,7 +420,7 @@ export default function SchedulesPage() {
     }
 
     return (
-        <div className="p-6">
+        <div className="p-5">
             <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                 <h1 className="text-headline">
                     {isAdmin ? "Quản lý lịch trực" : "Lịch trực của bạn"}
@@ -450,7 +447,7 @@ export default function SchedulesPage() {
                                     return newMonth;
                                 });
                             }}
-                            aria-label="Tháng trước" className="flex size-11 items-center justify-center rounded-lg border-[1.5px] border-primary bg-white text-primary hover:bg-primary-50"
+                            aria-label="Tháng trước" className="flex size-9 items-center justify-center rounded-lg border-[1.5px] border-primary bg-white text-primary hover:bg-primary-50"
                         >
                             ←
                         </button>
@@ -470,7 +467,7 @@ export default function SchedulesPage() {
                                     return newMonth;
                                 });
                             }}
-                            aria-label="Tháng sau" className="flex size-11 items-center justify-center rounded-lg border-[1.5px] border-primary bg-white text-primary hover:bg-primary-50"
+                            aria-label="Tháng sau" className="flex size-9 items-center justify-center rounded-lg border-[1.5px] border-primary bg-white text-primary hover:bg-primary-50"
                         >
                             →
                         </button>
@@ -718,7 +715,7 @@ export default function SchedulesPage() {
                                                 setDatePickerMonth(newMonth);
                                                 setDatePickerYear(newYear);
                                             }}
-                                            aria-label="Tháng trước" className="flex size-11 items-center justify-center rounded-lg text-primary hover:bg-primary-50"
+                                            aria-label="Tháng trước" className="flex size-9 items-center justify-center rounded-lg text-primary hover:bg-primary-50"
                                         >
                                             ←
                                         </button>
@@ -737,7 +734,7 @@ export default function SchedulesPage() {
                                                 setDatePickerMonth(newMonth);
                                                 setDatePickerYear(newYear);
                                             }}
-                                            aria-label="Tháng sau" className="flex size-11 items-center justify-center rounded-lg text-primary hover:bg-primary-50"
+                                            aria-label="Tháng sau" className="flex size-9 items-center justify-center rounded-lg text-primary hover:bg-primary-50"
                                         >
                                             →
                                         </button>

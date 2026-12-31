@@ -1,26 +1,25 @@
 // TỰ VIẾT
 import type { Metadata } from "next";
-import { Be_Vietnam_Pro, IBM_Plex_Mono, Open_Sans } from "next/font/google";
+import { Be_Vietnam_Pro, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import ReduxProvider from "../components/layout/ReduxProvider";
 import ThemeProvider from "../components/layout/ThemeProvider";
 
-// Design system dùng Figtree cho tiêu đề nhưng Figtree không có bộ chữ tiếng Việt -> thay bằng Be Vietnam Pro
+// Genesis dùng General Sans + DM Sans, DM Sans không có bộ chữ tiếng Việt -> thay bằng Be Vietnam Pro + Inter
 const heading = Be_Vietnam_Pro({
   variable: "--font-heading",
   subsets: ["latin", "vietnamese"],
   weight: ["600", "700"],
 });
 
-const body = Open_Sans({
+const body = Inter({
   variable: "--font-body",
   subsets: ["latin", "vietnamese"],
 });
 
-const mono = IBM_Plex_Mono({
+const mono = JetBrains_Mono({
   variable: "--font-mono",
   subsets: ["latin", "vietnamese"],
-  weight: ["400", "600"],
 });
 
 export const metadata: Metadata = {

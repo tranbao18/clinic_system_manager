@@ -9,8 +9,9 @@ import { DollarOutlined, LineChartOutlined, MedicineBoxOutlined } from "@ant-des
 import UsersService from "@/lib/services/usersService";
 import ReportCard from "@/components/layout/ReportCard";
 import ReportCharts from "@/components/ReportCharts";
-import { Spin, message } from "antd";
+import { message } from "antd";
 import { handleAuthRedirect } from "@/lib/authHeaderClient";
+import { ListSkeleton, PageSkeleton } from "@/components/ListState";
 
 const data = [
     { name: "5k", uv: 30 },
@@ -213,7 +214,7 @@ function DateTimeCards() {
             <Card>
                 <CardContent>
                     <div className="mb-2 flex items-center gap-2 text-muted-foreground">
-                        <Calendar className="size-5 text-primary" aria-hidden />
+                        <Calendar className="size-5 text-muted-foreground" aria-hidden />
                         <h2 className="font-sans text-sm font-semibold">Ngày</h2>
                     </div>
                     <p className="font-heading text-2xl font-bold">
@@ -225,7 +226,7 @@ function DateTimeCards() {
             <Card>
                 <CardContent>
                     <div className="mb-2 flex items-center gap-2 text-muted-foreground">
-                        <Clock className="size-5 text-primary" aria-hidden />
+                        <Clock className="size-5 text-muted-foreground" aria-hidden />
                         <h2 className="font-sans text-sm font-semibold">Giờ</h2>
                     </div>
                     <p className="font-mono text-2xl font-semibold">
@@ -461,25 +462,21 @@ export default function Dashboard() {
 
     if (loading) {
         return (
-            <div className="flex h-[60vh] items-center justify-center">
-                <div className="text-gray-500">Đang tải...</div>
-            </div>
+            <PageSkeleton />
         );
     }
 
     const isAdmin = role === "admin";
 
     return (
-                <div className="space-y-6 p-6">
+                <div className="space-y-5 p-5">
                     {isAdmin ? (
                         reportLoading ? (
-                            <div className="flex justify-center py-10">
-                                <Spin />
-                            </div>
+                            <ListSkeleton />
                         ) : (
-                            <div className="space-y-6">
+                            <div className="space-y-5">
                                 <h1 className="text-headline">Tổng quan</h1>
-                                <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+                                <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
                                     <ReportCard title="Tổng giá trị tồn kho" value={formatVnd(totalValue)} icon={<DollarOutlined />} />
                                     <ReportCard title="Tổng số lượng tồn kho" value={`${(totalQuantity || 0).toLocaleString("vi-VN")} đơn vị`} icon={<MedicineBoxOutlined />} />
                                     <ReportCard title="Tổng lợi nhuận năm" value={formatVnd(totalProfitYear)} icon={<LineChartOutlined />} />
@@ -494,7 +491,7 @@ export default function Dashboard() {
                             </div>
                         )
                     ) : (
-                        <div className="space-y-6">
+                        <div className="space-y-5">
                             <Card className="border-primary-200 bg-primary-50">
                                 <CardContent>
                                     <h1 className="text-display">

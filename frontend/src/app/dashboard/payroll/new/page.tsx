@@ -113,7 +113,7 @@ export default function NewPayrollPage() {
   return (
     <Layout style={{ minHeight: "100vh" }}>
       <Content className="p-8">
-        <Card title="Tạo Bảng lương mới" className="max-w-3xl mx-auto">
+        <Card title="Tạo Bảng lương mới" className="max-w-3xl">
           <Spin spinning={loadingEmployees}>
             <Form
               form={form}

@@ -1,7 +1,8 @@
 // TỰ VIẾT
 "use client";
 
-import Navbar from "@/components/layout/Navbar";
+import Navbar, { MobileNav } from "@/components/layout/Navbar";
+import PageBreadcrumb from "@/components/layout/Breadcrumb";
 import Header from "@/components/layout/Header";
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -10,9 +11,12 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             <Navbar />
 
             <div className="flex min-w-0 flex-1 flex-col">
-                <Header />
+                <Header>
+                    <MobileNav />
+                </Header>
 
                 <main className="flex-1 bg-background">
+                    <PageBreadcrumb />
                     {children}
                 </main>
             </div>

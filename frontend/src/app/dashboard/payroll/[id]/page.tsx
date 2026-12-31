@@ -11,7 +11,6 @@ import {
   Layout,
   Card,
   InputNumber,
-  Spin,
   Descriptions,
   Switch,
 } from "antd";
@@ -19,6 +18,7 @@ import dayjs, { Dayjs } from "dayjs";
 import { useParams, useRouter } from "next/navigation";
 import PayrollService, { Payroll, UpdatePayrollData } from "@/lib/services/payrollService";
 import { descriptionColumns } from "@/lib/theme";
+import { PageSkeleton } from "@/components/ListState";
 
 const { Content } = Layout;
 
@@ -158,9 +158,7 @@ export default function PayrollDetailPage() {
 
   if (loading) {
     return (
-      <div className="flex justify-center items-center h-[80vh]">
-        <Spin size="large" />
-      </div>
+      <PageSkeleton />
     );
   }
 
@@ -174,8 +172,8 @@ export default function PayrollDetailPage() {
 
   return (
     <Layout style={{ minHeight: "100vh" }}>
-      <Content className="p-6">
-        <div className="flex flex-wrap gap-3 justify-between items-center mb-6">
+      <Content className="p-5">
+        <div className="flex flex-wrap gap-3 justify-between items-center mb-5">
           <h1 className="text-headline">Chi tiết Bảng lương</h1>
           <div className="flex flex-wrap gap-2">
             <Button onClick={() => router.push("/dashboard/payroll")}>
@@ -191,7 +189,7 @@ export default function PayrollDetailPage() {
           </div>
         </div>
 
-        <Card title="Thông tin nhân viên" className="mb-6">
+        <Card title="Thông tin nhân viên" className="mb-5">
           <Descriptions bordered column={descriptionColumns} size="middle">
             <Descriptions.Item label="Tên nhân viên">
               {getEmployeeName()}
@@ -215,7 +213,7 @@ export default function PayrollDetailPage() {
                 {formatCurrency(payroll.deductions || 0)} đ
               </Descriptions.Item>
               <Descriptions.Item label="Lương thực nhận">
-                <strong className="text-lg text-primary">
+                <strong className="text-lg text-foreground">
                   {formatCurrency(payroll.net_salary)} đ
                 </strong>
               </Descriptions.Item>

@@ -7,7 +7,6 @@ import {
     Input,
     Button,
     Form,
-    Spin,
     message,
     Card,
     InputNumber,
@@ -20,6 +19,7 @@ import {
     UpdateMedicineData,
     MEDICINE_CATEGORIES,
 } from "@/lib/services/medicinesService";
+import { PageSkeleton } from "@/components/ListState";
 
 export default function EditMedicinePage() {
     const { id } = useParams<{ id: string }>();
@@ -121,9 +121,7 @@ export default function EditMedicinePage() {
 
     if (loading) {
         return (
-            <div className="flex justify-center items-center py-10">
-                <Spin size="large" />
-            </div>
+            <PageSkeleton />
         );
     }
 
@@ -136,7 +134,7 @@ export default function EditMedicinePage() {
     }
     // TỰ VIẾT
     return (
-        <div className="p-6 max-w-3xl mx-auto">
+        <div className="p-5 max-w-3xl">
             <div>
                 <Button onClick={() => router.back()} className="mb-4">
                     ← Quay lại

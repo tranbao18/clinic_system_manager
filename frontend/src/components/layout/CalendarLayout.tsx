@@ -29,6 +29,8 @@ import {
   type UpdateAppointmentData,
   type CreateAppointmentData,
 } from "@/lib/services/appointmentsService";
+import PatientSelect, { type PatientOption } from "@/components/PatientSelect";
+import { ListSkeleton } from "@/components/ListState";
 
 // Mỗi trạng thái có biểu tượng riêng để không phải phân biệt chỉ bằng màu
 const STATUS_STYLE: Record<string, { className: string; Icon: LucideIcon }> = {
@@ -72,7 +74,7 @@ type CalendarLayoutProps = {
 
   appointments?: Appointment[];
   doctors?: Array<{ _id: string; fullname: string }>;
-  patients?: Array<{ _id: string; fullname: string }>;
+  patients?: PatientOption[];
   onRefresh?: () => Promise<void>;
   canManage?: boolean;
 };
@@ -547,6 +549,9 @@ export default function CalendarLayout({
     (_, i) => today.getFullYear() - 5 + i
   );
 
+  // Ngày hiện tại chỉ biết ở trình duyệt: vẽ trước khi mount sẽ lệch với HTML dựng sẵn
+  if (!mounted) return <ListSkeleton />;
+
   return (
     <>
       <Card>
@@ -567,7 +572,7 @@ export default function CalendarLayout({
                   return newMonth;
                 });
               }}
-              aria-label="Tháng trước" className="flex size-11 items-center justify-center rounded-lg border-[1.5px] border-primary bg-white text-primary hover:bg-primary-50"
+              aria-label="Tháng trước" className="flex size-9 items-center justify-center rounded-lg border-[1.5px] border-primary bg-white text-foreground hover:bg-primary-50"
             >
               ←
             </button>
@@ -591,7 +596,7 @@ export default function CalendarLayout({
                   return newMonth;
                 });
               }}
-              aria-label="Tháng sau" className="flex size-11 items-center justify-center rounded-lg border-[1.5px] border-primary bg-white text-primary hover:bg-primary-50"
+              aria-label="Tháng sau" className="flex size-9 items-center justify-center rounded-lg border-[1.5px] border-primary bg-white text-foreground hover:bg-primary-50"
             >
               →
             </button>
@@ -607,7 +612,7 @@ export default function CalendarLayout({
             )}
 
             {/* Toggle hiển thị lịch hẹn cũ */}
-            <label className="flex min-h-[44px] items-center gap-2 cursor-pointer">
+            <label className="flex min-h-[38px] items-center gap-2 cursor-pointer">
               <input
                 type="checkbox"
                 checked={showOldAppointments}
@@ -774,7 +779,7 @@ export default function CalendarLayout({
             {isEditing && editingAppointment ? (
               <Card className="border-0 p-0 shadow-none">
                 <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-lg font-semibold text-primary">
+                  <h3 className="text-lg font-semibold text-foreground">
                     Chỉnh sửa lịch hẹn
                   </h3>
                   <Button variant="ghost" size="icon" aria-label="Đóng chỉnh sửa" onClick={handleCancel}>
@@ -787,23 +792,12 @@ export default function CalendarLayout({
                       <label htmlFor="appt-1" className="block text-sm font-medium mb-2">
                         Bệnh nhân <span className="text-destructive">*</span>
                       </label>
-                      <Select
+                      <PatientSelect
+                        id="appt-1"
+                        patients={patients}
                         value={formData.patient_id}
-                        onValueChange={(value) =>
-                          setFormData({ ...formData, patient_id: value })
-                        }
-                      >
-                        <SelectTrigger id="appt-1" className="w-full">
-                          <SelectValue placeholder="Chọn bệnh nhân" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {patients.map((patient) => (
-                            <SelectItem key={patient._id} value={patient._id}>
-                              {patient.fullname}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                        onChange={(patient_id) => setFormData({ ...formData, patient_id })}
+                      />
                     </div>
 
                     <div>
@@ -936,7 +930,7 @@ export default function CalendarLayout({
 
                         <div className="space-y-2">
                           <div className="flex items-center gap-2">
-                            <span className="text-sm font-semibold text-primary min-w-[80px]">
+                            <span className="text-sm font-semibold text-foreground min-w-[80px]">
                               Bác sĩ:
                             </span>
                             <span className="text-sm text-foreground">
@@ -944,7 +938,7 @@ export default function CalendarLayout({
                             </span>
                           </div>
                           <div className="flex items-center gap-2">
-                            <span className="text-sm font-semibold text-primary min-w-[80px]">
+                            <span className="text-sm font-semibold text-foreground min-w-[80px]">
                               Bệnh nhân:
                             </span>
                             <span className="text-sm text-foreground">
@@ -953,7 +947,7 @@ export default function CalendarLayout({
                           </div>
                           {a.reason && (
                             <div className="flex items-start gap-2 pt-1">
-                              <span className="text-sm font-semibold text-primary min-w-[80px]">
+                              <span className="text-sm font-semibold text-foreground min-w-[80px]">
                                 Lý do:
                               </span>
                               <span className="text-sm text-muted-foreground">
@@ -1029,23 +1023,12 @@ export default function CalendarLayout({
                     <label htmlFor="appt-6" className="block text-sm font-medium mb-2">
                       Bệnh nhân <span className="text-destructive">*</span>
                     </label>
-                    <Select
-                      value={formData.patient_id}
-                      onValueChange={(value) =>
-                        setFormData({ ...formData, patient_id: value })
-                      }
-                    >
-                      <SelectTrigger id="appt-6" className="w-full">
-                        <SelectValue placeholder="Chọn bệnh nhân" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {patients.map((patient) => (
-                          <SelectItem key={patient._id} value={patient._id}>
-                            {patient.fullname}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <PatientSelect
+                        id="appt-6"
+                        patients={patients}
+                        value={formData.patient_id}
+                        onChange={(patient_id) => setFormData({ ...formData, patient_id })}
+                      />
                   </div>
 
                   <div>

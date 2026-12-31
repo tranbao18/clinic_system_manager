@@ -281,7 +281,7 @@ export default function EmployeeDetailPage() {
   // TỰ VIẾT
   return (
     <Layout style={{ minHeight: "100vh" }}>
-      <Content className="p-6 relative">
+      <Content className="p-5 relative">
         {(loading || saving) && (
           <div className="absolute inset-0 bg-white/60 flex justify-center items-center z-50">
             <Spin size="large" />
@@ -292,7 +292,7 @@ export default function EmployeeDetailPage() {
           className={`transition-opacity duration-300 ${loading ? "opacity-50" : "opacity-100"
             }`}
         >
-          <div className="flex flex-wrap gap-3 justify-between items-center mb-6">
+          <div className="flex flex-wrap gap-3 justify-between items-center mb-5">
             <h1 className="text-headline">Chi tiết Nhân viên</h1>
             <div className="flex flex-wrap gap-2">
               <Button onClick={() => router.push("/dashboard/employees")}>
@@ -308,7 +308,7 @@ export default function EmployeeDetailPage() {
             </div>
           </div>
 
-          <Card title="Thông tin nhân viên" className="mb-6">
+          <Card title="Thông tin nhân viên" className="mb-5">
             <div style={{ display: !editMode ? "block" : "none" }}>
               <Descriptions bordered column={descriptionColumns} size="middle">
                 <Descriptions.Item label="Họ và tên">
@@ -611,7 +611,7 @@ export default function EmployeeDetailPage() {
                         </div>
                         <div>
                           <div className="text-gray-500 text-sm">Thực nhận</div>
-                          <div className="font-bold text-primary text-lg">
+                          <div className="font-bold text-foreground text-lg">
                             {payroll.net_salary?.toLocaleString("vi-VN")} đ
                           </div>
                         </div>

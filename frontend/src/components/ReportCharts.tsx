@@ -21,8 +21,8 @@ export default function ReportCharts({ xLabels, incomeSeries, expenseSeries, sto
   }));
 
   return (
-    <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
-      <section className="min-w-0 rounded-lg border bg-white p-6 shadow">
+    <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
+      <section className="min-w-0 rounded-lg border bg-white p-5 shadow">
         <h2 className="mb-4 text-subhead">Thu - chi theo tháng ({new Date().getFullYear()})</h2>
         {/* Thu và chi chung một trục để so sánh đúng độ lớn */}
         <LineChart
@@ -38,7 +38,7 @@ export default function ReportCharts({ xLabels, incomeSeries, expenseSeries, sto
         />
       </section>
 
-      <section className="min-w-0 rounded-lg border bg-white p-6 shadow">
+      <section className="min-w-0 rounded-lg border bg-white p-5 shadow">
         <h2 className="mb-4 text-subhead">Cơ cấu tồn kho dược phẩm</h2>
         <PieChart
           height={300}

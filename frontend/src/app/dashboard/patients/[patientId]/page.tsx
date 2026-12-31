@@ -6,7 +6,8 @@ import {
     Input,
     Button,
     Form,
-    Spin,
+    Tabs,
+    Timeline,
     message,
     Card,
     Select,
@@ -43,6 +44,7 @@ import {
 } from "@/lib/services/invoiceService";
 import { getAppointments, Appointment, updateAppointment, toIdString } from "@/lib/services/appointmentsService";
 import { descriptionColumns } from "@/lib/theme";
+import { ListSkeleton, PageSkeleton } from "@/components/ListState";
 
 const mapGenderToApiValue = (gender: string) => {
     if (gender === "Nam") return "Male";
@@ -122,6 +124,7 @@ export default function PatientDetailPage() {
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [isEditing, setIsEditing] = useState(false);
+    const [activeTab, setActiveTab] = useState("info");
 
     const [medicalRecords, setMedicalRecords] = useState<MedicalRecord[]>([]);
     const [loadingRecords, setLoadingRecords] = useState(false);
@@ -306,9 +309,7 @@ export default function PatientDetailPage() {
 
     if (loading) {
         return (
-            <div className="flex justify-center items-center py-10">
-                <Spin size="large" />
-            </div>
+            <PageSkeleton />
         );
     }
 
@@ -585,304 +586,329 @@ export default function PatientDetailPage() {
     };
 
     return (
-        <div className="p-6 max-w-5xl mx-auto space-y-6">
+        <div className="p-5 max-w-5xl space-y-5">
             <div>
                 <Button onClick={() => router.back()} className="mb-4">
                     ← Quay lại
                 </Button>
+                <h1 className="text-headline">{patient.fullname}</h1>
             </div>
             {/* 🔹 Nếu đang ở chế độ XEM THÔNG TIN */}
             {!isEditing && (
-                <>
-                    <Card
-                        title="Hồ sơ bệnh nhân"
-                        extra={
-                            <Button
-                                type="primary"
-                                onClick={() => setIsEditing(true)}
-                            >
-                                Chỉnh sửa
-                            </Button>
-                        }
-                    >
-                        <Descriptions bordered column={descriptionColumns} size="middle">
-                            <Descriptions.Item label="Mã bệnh nhân">
-                                <span className="font-mono">{patient._id}</span>
-                            </Descriptions.Item>
-                            <Descriptions.Item label="Họ và tên">
-                                {patient.fullname}
-                            </Descriptions.Item>
-                            <Descriptions.Item label="Giới tính">
-                                {patient.gender}
-                            </Descriptions.Item>
-                            <Descriptions.Item label="Ngày sinh">
-                                {formatDate(patient.dob)}
-                            </Descriptions.Item>
-                            <Descriptions.Item label="Số điện thoại">
-                                {patient.phone}
-                            </Descriptions.Item>
-                            <Descriptions.Item label="Email">
-                                {patient.email}
-                            </Descriptions.Item>
-                            <Descriptions.Item label="Địa chỉ" span={2}>
-                                {patient.address || "—"}
-                            </Descriptions.Item>
-                            <Descriptions.Item label="Ngày tạo">
-                                {formatDate(patient.created_at)}
-                            </Descriptions.Item>
-                            <Descriptions.Item label="Cập nhật gần nhất">
-                                {formatDate(patient.updated_at)}
-                            </Descriptions.Item>
-                        </Descriptions>
-                    </Card>
-
-                    <Card
-                        title="Tiền sử bệnh"
-                    >
-                        {patient.medical_history && patient.medical_history.length > 0 ? (
-                            <div className="space-y-3">
-                                {patient.medical_history.map((entry: any, index: number) => (
-                                    <Card
-                                        key={index}
-                                        type="inner"
-                                        title={`Khoa: ${entry.khoa}`}
-                                        className="border-l-4 border-primary"
-                                    >
-                                        <p className="text-gray-700">{entry.description}</p>
-                                    </Card>
-                                ))}
-                            </div>
-                        ) : (
-                            <Empty description="Chưa có tiền sử bệnh" />
-                        )}
-                    </Card>
-
-                    <Card
-                        title="Hồ sơ y tế"
-                        extra={
-                            <Space wrap>
-                                {canManageMedicalRecords && (
-                                    <Button
-                                        type="primary"
-                                        icon={<PlusOutlined />}
-                                        onClick={handleAddMedicalRecord}
-                                    >
-                                        Thêm hồ sơ y tế
-                                    </Button>
-                                )}
-                                {isAdmin && (
-                                    <Button
-                                        onClick={() => router.push("/dashboard/medical-records/disabled")}
-                                    >
-                                        Thùng rác
-                                    </Button>
-                                )}
-                            </Space>
-                        }
-                    >
-                        {loadingRecords ? (
-                            <div className="flex justify-center py-10">
-                                <Spin />
-                            </div>
-                        ) : medicalRecords.length > 0 ? (
-                            <div className="space-y-4">
-                                {medicalRecords.map((record) => {
-                                    const existingInvoice = getInvoiceForMedicalRecord(record);
-                                    const hasPrescriptions = record.prescriptions && record.prescriptions.length > 0;
-                                    const hasAppointment = !!toIdString(record.appointment_id);
-                                    const canCreateInvoice = hasPrescriptions && hasAppointment;
-
-                                    return (
-                                        <Card
-                                            key={record._id}
-                                            type="inner"
-                                            className="border-l-4 border-success"
+                <Tabs
+                    activeKey={activeTab}
+                    onChange={setActiveTab}
+                    items={[
+                        {
+                            key: "info",
+                            label: "Thông tin",
+                            children: (
+                                <Card
+                                    title="Hồ sơ bệnh nhân"
+                                    extra={
+                                        <Button
+                                            type="primary"
+                                            onClick={() => setIsEditing(true)}
                                         >
-                                            <div className="mb-4 flex justify-end gap-2">
-                                                {record.prescriptions && record.prescriptions.length > 0 && canPrint && (
-                                                    <Button
-                                                        type="link"
-                                                        icon={<PrinterOutlined />}
-                                                        onClick={() => handlePrintPrescription(record)}
-                                                    >
-                                                        In toa thuốc
-                                                    </Button>
-                                                )}
-                                                {canManageMedicalRecords && canEditRecord(record) && (
-                                                    <>
-                                                        <Button
-                                                            type="link"
-                                                            icon={<EditOutlined />}
-                                                            onClick={() => handleEditMedicalRecord(record)}
-                                                        >
-                                                            Sửa
-                                                        </Button>
-                                                        <Popconfirm
-                                                            title="Xác nhận xóa"
-                                                            description="Bạn có chắc chắn muốn xóa hồ sơ y tế này?"
-                                                            okText="Xóa"
-                                                            cancelText="Hủy"
-                                                            okButtonProps={{ danger: true }}
-                                                            onConfirm={() => handleDeleteMedicalRecord(record._id)}
-                                                        >
-                                                            <Button
-                                                                type="link"
-                                                                danger
-                                                                icon={<DeleteOutlined />}
-                                                                loading={deletingRecordId === record._id}
-                                                            >
-                                                                Xóa
-                                                            </Button>
-                                                        </Popconfirm>
-                                                    </>
-                                                )}
-                                                {canCreateInvoiceRole && (
-                                                    <Button
-                                                        type="link"
-                                                        icon={<DollarOutlined />}
-                                                        loading={creatingInvoice === record._id}
-                                                        disabled={!canCreateInvoice || !!existingInvoice}
-                                                        onClick={() => canCreateInvoice && !existingInvoice && handleCreateInvoice(record._id)}
-                                                        title={
-                                                            existingInvoice
-                                                                ? "Hóa đơn đã được tạo"
-                                                                : !canCreateInvoice
-                                                                    ? (!hasPrescriptions
-                                                                        ? "Cần có toa thuốc để tạo hóa đơn"
-                                                                        : !hasAppointment
-                                                                            ? "Cần có lịch hẹn để tạo hóa đơn"
-                                                                            : "Không thể tạo hóa đơn")
-                                                                    : "Tạo hóa đơn từ hồ sơ y tế"
-                                                        }
-                                                    >
-                                                        {existingInvoice ? "Đã tạo hóa đơn" : "Tạo Hóa đơn"}
-                                                    </Button>
-                                                )}
-                                            </div>
-                                            <Descriptions column={descriptionColumns} size="small">
-                                                <Descriptions.Item label="Ngày tạo">
-                                                    {formatDateTime(record.created_at)}
-                                                </Descriptions.Item>
-                                                <Descriptions.Item label="Ngày hẹn">
-                                                    {record.appointment_id &&
-                                                        typeof record.appointment_id === 'object' &&
-                                                        (record.appointment_id as any)?.appointment_date
-                                                        ? formatDateTime(
-                                                            (record.appointment_id as any).appointment_date
-                                                        )
-                                                        : "—"}
-                                                </Descriptions.Item>
-                                                <Descriptions.Item label="Bác sĩ">
-                                                    {getRefName(record.doctor_id)}
-                                                </Descriptions.Item>
-                                                <Descriptions.Item label="Chẩn đoán" span={2}>
-                                                    {record.diagnosis}
-                                                </Descriptions.Item>
-                                                {record.treatment && (
-                                                    <Descriptions.Item label="Điều trị" span={2}>
-                                                        {record.treatment}
-                                                    </Descriptions.Item>
-                                                )}
-                                                {record.notes && (
-                                                    <Descriptions.Item label="Ghi chú" span={2}>
-                                                        {record.notes}
-                                                    </Descriptions.Item>
-                                                )}
-                                            </Descriptions>
-
-                                            {record.prescriptions && record.prescriptions.length > 0 && (
-                                                <div className="mt-4">
-                                                    <h4 className="font-semibold mb-2">Toa thuốc:</h4>
-                                                    {(() => {
-                                                        const prescriptionData = record.prescriptions.map((p: any, idx: number) => {
-                                                            const medicine = typeof p.medicine_id === 'object' ? p.medicine_id : null;
-                                                            const price = medicine?.price || 0;
-                                                            const quantity = p.quantity || 0;
-                                                            const totalPrice = price * quantity;
-
-                                                            return {
-                                                                key: idx,
-                                                                medicine: medicine?.name || '—',
-                                                                unit: medicine?.unit || '—',
-                                                                quantity: quantity,
-                                                                price: price,
-                                                                totalPrice: totalPrice,
-                                                                dosage: p.dosage || '—',
-                                                            };
-                                                        });
-
-                                                        const totalAmount = prescriptionData.reduce((sum: number, item: any) => sum + item.totalPrice, 0);
-
-                                                        return (
-                                                            <>
-                                                                <Table
-                                                                    dataSource={prescriptionData}
-                                                                    columns={[
-                                                                        {
-                                                                            title: "Thuốc",
-                                                                            dataIndex: "medicine",
-                                                                            key: "medicine",
-                                                                            width: '25%'
-                                                                        },
-                                                                        {
-                                                                            title: "Số lượng",
-                                                                            dataIndex: "quantity",
-                                                                            key: "quantity",
-                                                                            width: '10%',
-                                                                            align: 'center'
-                                                                        },
-                                                                        {
-                                                                            title: "Đơn vị",
-                                                                            dataIndex: "unit",
-                                                                            key: "unit",
-                                                                            width: '10%',
-                                                                            align: 'center'
-                                                                        },
-                                                                        {
-                                                                            title: "Đơn giá",
-                                                                            dataIndex: "price",
-                                                                            key: "price",
-                                                                            width: '15%',
-                                                                            align: 'right',
-                                                                            render: (price: number) => price > 0
-                                                                                ? `${price.toLocaleString('vi-VN')} đ`
-                                                                                : '—'
-                                                                        },
-                                                                        {
-                                                                            title: "Liều dùng",
-                                                                            dataIndex: "dosage",
-                                                                            className: "font-mono",
-                                                                            key: "dosage",
-                                                                            width: '25%'
-                                                                        },
-                                                                    ]}
-                                                                    pagination={false}
-                                                                    size="small"
-                                                                />
-                                                                {totalAmount > 0 && (
-                                                                    <div className="mt-3 pt-3 border-t border-gray-200">
-                                                                        <div className="flex justify-end items-center gap-4">
-                                                                            <span className="text-base font-semibold text-gray-700">Tổng tiền toa thuốc:</span>
-                                                                            <span className="text-xl font-bold text-primary">
-                                                                                {totalAmount.toLocaleString('vi-VN')} đ
-                                                                            </span>
-                                                                        </div>
-                                                                    </div>
-                                                                )}
-                                                            </>
-                                                        );
-                                                    })()}
-                                                </div>
+                                            Chỉnh sửa
+                                        </Button>
+                                    }
+                                >
+                                    <Descriptions bordered column={descriptionColumns} size="middle">
+                                        <Descriptions.Item label="Mã bệnh nhân">
+                                            <span className="font-mono">{patient._id}</span>
+                                        </Descriptions.Item>
+                                        <Descriptions.Item label="Họ và tên">
+                                            {patient.fullname}
+                                        </Descriptions.Item>
+                                        <Descriptions.Item label="Giới tính">
+                                            {patient.gender}
+                                        </Descriptions.Item>
+                                        <Descriptions.Item label="Ngày sinh">
+                                            {formatDate(patient.dob)}
+                                        </Descriptions.Item>
+                                        <Descriptions.Item label="Số điện thoại">
+                                            {patient.phone}
+                                        </Descriptions.Item>
+                                        <Descriptions.Item label="Email">
+                                            {patient.email}
+                                        </Descriptions.Item>
+                                        <Descriptions.Item label="Địa chỉ" span={2}>
+                                            {patient.address || "—"}
+                                        </Descriptions.Item>
+                                        <Descriptions.Item label="Ngày tạo">
+                                            {formatDate(patient.created_at)}
+                                        </Descriptions.Item>
+                                        <Descriptions.Item label="Cập nhật gần nhất">
+                                            {formatDate(patient.updated_at)}
+                                        </Descriptions.Item>
+                                    </Descriptions>
+                                </Card>
+                            ),
+                        },
+                        {
+                            key: "history",
+                            label: "Tiền sử",
+                            children: (
+                                <Card
+                                    title="Tiền sử bệnh"
+                                >
+                                    {patient.medical_history && patient.medical_history.length > 0 ? (
+                                        <div className="space-y-3">
+                                            {patient.medical_history.map((entry: any, index: number) => (
+                                                <Card
+                                                    key={index}
+                                                    type="inner"
+                                                    title={`Khoa: ${entry.khoa}`}
+                                                    className="border-l-4 border-primary"
+                                                >
+                                                    <p className="text-gray-700">{entry.description}</p>
+                                                </Card>
+                                            ))}
+                                        </div>
+                                    ) : (
+                                        <Empty description="Chưa có tiền sử bệnh" />
+                                    )}
+                                </Card>
+                            ),
+                        },
+                        {
+                            key: "records",
+                            label: `Hồ sơ y tế (${medicalRecords.length})`,
+                            children: (
+                                <Card
+                                    title="Hồ sơ y tế"
+                                    extra={
+                                        <Space wrap>
+                                            {canManageMedicalRecords && (
+                                                <Button
+                                                    type="primary"
+                                                    icon={<PlusOutlined />}
+                                                    onClick={handleAddMedicalRecord}
+                                                >
+                                                    Thêm hồ sơ y tế
+                                                </Button>
                                             )}
-                                        </Card>
-                                    );
-                                })}
-                            </div>
-                        ) : (
-                            <Empty description="Chưa có hồ sơ y tế" />
-                        )}
-                    </Card>
-                </>
+                                            {isAdmin && (
+                                                <Button
+                                                    onClick={() => router.push("/dashboard/medical-records/disabled")}
+                                                >
+                                                    Thùng rác
+                                                </Button>
+                                            )}
+                                        </Space>
+                                    }
+                                >
+                                    {loadingRecords ? (
+                                        <ListSkeleton rows={4} />
+                                    ) : medicalRecords.length > 0 ? (
+                                        <Timeline
+                                            className="!mt-2"
+                                            items={medicalRecords.map((record) => {
+                                                const existingInvoice = getInvoiceForMedicalRecord(record);
+                                                const hasPrescriptions = record.prescriptions && record.prescriptions.length > 0;
+                                                const hasAppointment = !!toIdString(record.appointment_id);
+                                                const canCreateInvoice = hasPrescriptions && hasAppointment;
+
+                                                return {
+                                                    key: record._id,
+                                                    children: (
+                                                        <>
+                                                            <div className="mb-2 font-medium">{formatDateTime(record.created_at)}</div>
+                                                    <Card
+                                                        type="inner"
+                                                        className="border-l-4 border-success"
+                                                    >
+                                                        <div className="mb-4 flex flex-wrap justify-end gap-2">
+                                                            {record.prescriptions && record.prescriptions.length > 0 && canPrint && (
+                                                                <Button
+                                                                    type="link"
+                                                                    icon={<PrinterOutlined />}
+                                                                    onClick={() => handlePrintPrescription(record)}
+                                                                >
+                                                                    In toa thuốc
+                                                                </Button>
+                                                            )}
+                                                            {canManageMedicalRecords && canEditRecord(record) && (
+                                                                <>
+                                                                    <Button
+                                                                        type="link"
+                                                                        icon={<EditOutlined />}
+                                                                        onClick={() => handleEditMedicalRecord(record)}
+                                                                    >
+                                                                        Sửa
+                                                                    </Button>
+                                                                    <Popconfirm
+                                                                        title="Xác nhận xóa"
+                                                                        description="Bạn có chắc chắn muốn xóa hồ sơ y tế này?"
+                                                                        okText="Xóa"
+                                                                        cancelText="Hủy"
+                                                                        okButtonProps={{ danger: true }}
+                                                                        onConfirm={() => handleDeleteMedicalRecord(record._id)}
+                                                                    >
+                                                                        <Button
+                                                                            type="link"
+                                                                            danger
+                                                                            icon={<DeleteOutlined />}
+                                                                            loading={deletingRecordId === record._id}
+                                                                        >
+                                                                            Xóa
+                                                                        </Button>
+                                                                    </Popconfirm>
+                                                                </>
+                                                            )}
+                                                            {canCreateInvoiceRole && (
+                                                                <Button
+                                                                    type="link"
+                                                                    icon={<DollarOutlined />}
+                                                                    loading={creatingInvoice === record._id}
+                                                                    disabled={!canCreateInvoice || !!existingInvoice}
+                                                                    onClick={() => canCreateInvoice && !existingInvoice && handleCreateInvoice(record._id)}
+                                                                    title={
+                                                                        existingInvoice
+                                                                            ? "Hóa đơn đã được tạo"
+                                                                            : !canCreateInvoice
+                                                                                ? (!hasPrescriptions
+                                                                                    ? "Cần có toa thuốc để tạo hóa đơn"
+                                                                                    : !hasAppointment
+                                                                                        ? "Cần có lịch hẹn để tạo hóa đơn"
+                                                                                        : "Không thể tạo hóa đơn")
+                                                                                : "Tạo hóa đơn từ hồ sơ y tế"
+                                                                    }
+                                                                >
+                                                                    {existingInvoice ? "Đã tạo hóa đơn" : "Tạo Hóa đơn"}
+                                                                </Button>
+                                                            )}
+                                                        </div>
+                                                        <Descriptions column={descriptionColumns} size="small">
+                                                            <Descriptions.Item label="Ngày tạo">
+                                                                {formatDateTime(record.created_at)}
+                                                            </Descriptions.Item>
+                                                            <Descriptions.Item label="Ngày hẹn">
+                                                                {record.appointment_id &&
+                                                                    typeof record.appointment_id === 'object' &&
+                                                                    (record.appointment_id as any)?.appointment_date
+                                                                    ? formatDateTime(
+                                                                        (record.appointment_id as any).appointment_date
+                                                                    )
+                                                                    : "—"}
+                                                            </Descriptions.Item>
+                                                            <Descriptions.Item label="Bác sĩ">
+                                                                {getRefName(record.doctor_id)}
+                                                            </Descriptions.Item>
+                                                            <Descriptions.Item label="Chẩn đoán" span={2}>
+                                                                {record.diagnosis}
+                                                            </Descriptions.Item>
+                                                            {record.treatment && (
+                                                                <Descriptions.Item label="Điều trị" span={2}>
+                                                                    {record.treatment}
+                                                                </Descriptions.Item>
+                                                            )}
+                                                            {record.notes && (
+                                                                <Descriptions.Item label="Ghi chú" span={2}>
+                                                                    {record.notes}
+                                                                </Descriptions.Item>
+                                                            )}
+                                                        </Descriptions>
+
+                                                        {record.prescriptions && record.prescriptions.length > 0 && (
+                                                            <div className="mt-4">
+                                                                <h4 className="font-semibold mb-2">Toa thuốc:</h4>
+                                                                {(() => {
+                                                                    const prescriptionData = record.prescriptions.map((p: any, idx: number) => {
+                                                                        const medicine = typeof p.medicine_id === 'object' ? p.medicine_id : null;
+                                                                        const price = medicine?.price || 0;
+                                                                        const quantity = p.quantity || 0;
+                                                                        const totalPrice = price * quantity;
+
+                                                                        return {
+                                                                            key: idx,
+                                                                            medicine: medicine?.name || '—',
+                                                                            unit: medicine?.unit || '—',
+                                                                            quantity: quantity,
+                                                                            price: price,
+                                                                            totalPrice: totalPrice,
+                                                                            dosage: p.dosage || '—',
+                                                                        };
+                                                                    });
+
+                                                                    const totalAmount = prescriptionData.reduce((sum: number, item: any) => sum + item.totalPrice, 0);
+
+                                                                    return (
+                                                                        <>
+                                                                            <Table
+                                                                                dataSource={prescriptionData}
+                                                                                columns={[
+                                                                                    {
+                                                                                        title: "Thuốc",
+                                                                                        dataIndex: "medicine",
+                                                                                        key: "medicine",
+                                                                                        width: '25%'
+                                                                                    },
+                                                                                    {
+                                                                                        title: "Số lượng",
+                                                                                        dataIndex: "quantity",
+                                                                                        key: "quantity",
+                                                                                        width: '10%',
+                                                                                        align: 'center'
+                                                                                    },
+                                                                                    {
+                                                                                        title: "Đơn vị",
+                                                                                        dataIndex: "unit",
+                                                                                        key: "unit",
+                                                                                        width: '10%',
+                                                                                        align: 'center'
+                                                                                    },
+                                                                                    {
+                                                                                        title: "Đơn giá",
+                                                                                        dataIndex: "price",
+                                                                                        key: "price",
+                                                                                        width: '15%',
+                                                                                        align: 'right',
+                                                                                        render: (price: number) => price > 0
+                                                                                            ? `${price.toLocaleString('vi-VN')} đ`
+                                                                                            : '—'
+                                                                                    },
+                                                                                    {
+                                                                                        title: "Liều dùng",
+                                                                                        dataIndex: "dosage",
+                                                                                        className: "font-mono",
+                                                                                        key: "dosage",
+                                                                                        width: '25%'
+                                                                                    },
+                                                                                ]}
+                                                                                pagination={false}
+                                                                                size="small"
+                                                                            />
+                                                                            {totalAmount > 0 && (
+                                                                                <div className="mt-3 pt-3 border-t border-gray-200">
+                                                                                    <div className="flex justify-end items-center gap-4">
+                                                                                        <span className="text-base font-semibold text-gray-700">Tổng tiền toa thuốc:</span>
+                                                                                        <span className="text-xl font-bold text-foreground">
+                                                                                            {totalAmount.toLocaleString('vi-VN')} đ
+                                                                                        </span>
+                                                                                    </div>
+                                                                                </div>
+                                                                            )}
+                                                                        </>
+                                                                    );
+                                                                })()}
+                                                            </div>
+                                                        )}
+                                                    </Card>
+                                                        </>
+                                                    ),
+                                                };
+                                            })}
+                                        />
+                                    ) : (
+                                        <Empty description="Chưa có hồ sơ y tế" />
+                                    )}
+                                </Card>
+                            ),
+                        },
+                    ]}
+                />
             )}
 
             {/* 🔹 Nếu đang ở chế độ CHỈNH SỬA */}
@@ -1255,7 +1281,7 @@ export default function PatientDetailPage() {
                                                         message={
                                                             <div className="flex justify-between items-center">
                                                                 <span className="font-semibold text-base">Tổng tiền toa thuốc:</span>
-                                                                <span className="text-xl font-bold text-primary">
+                                                                <span className="text-xl font-bold text-foreground">
                                                                     {totalAmount.toLocaleString('vi-VN')} đ
                                                                 </span>
                                                             </div>
