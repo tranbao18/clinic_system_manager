@@ -144,9 +144,7 @@ export default function EditMedicinePage() {
             </div>
 
             <Card
-                title="✏️ Chỉnh sửa thông tin thuốc"
-                variant="borderless"
-                className="shadow-md rounded-2xl"
+                title="Chỉnh sửa thông tin thuốc"
             >
                 <Form
                     form={form}
@@ -165,7 +163,7 @@ export default function EditMedicinePage() {
                         <Input placeholder="VD: Paracetamol 500mg" />
                     </Form.Item>
 
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
                         <Form.Item
                             label="Danh mục"
                             name="category"
@@ -235,7 +233,7 @@ export default function EditMedicinePage() {
 
                     <div className="mt-4 p-4 bg-gray-50 rounded-lg">
                         <p className="text-sm text-gray-600">
-                            <strong>Mã thuốc:</strong> {medicine._id}
+                            <strong>Mã thuốc:</strong> <span className="font-mono">{medicine._id}</span>
                         </p>
                         <p className="text-sm text-gray-600">
                             <strong>Ngày tạo:</strong>{" "}
@@ -253,7 +251,6 @@ export default function EditMedicinePage() {
                             type="primary"
                             htmlType="submit"
                             loading={saving}
-                            className="bg-blue-600"
                         >
                             Cập nhật
                         </Button>

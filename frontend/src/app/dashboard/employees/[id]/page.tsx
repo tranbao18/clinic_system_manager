@@ -15,12 +15,14 @@ import {
   Select,
   DatePicker,
   Modal,
+  Typography,
   InputNumber,
 } from "antd";
 import EmployeesService from "@/lib/services/employeesService";
 import AuthService from "@/lib/services/authService";
 import PayrollService, { Payroll } from "@/lib/services/payrollService";
 import dayjs, { Dayjs } from "dayjs";
+import { descriptionColumns } from "@/lib/theme";
 
 const { Content } = Layout;
 const { Option } = Select;
@@ -232,10 +234,25 @@ export default function EmployeeDetailPage() {
     try {
       setResettingPassword(true);
       const result = await AuthService.resetPassword(accountId);
-      message.success(
-        result.message || "Reset mật khẩu thành công. Mật khẩu mới đã được gửi qua email."
-      );
       setIsResetPasswordModalOpen(false);
+      if (result.password) {
+        // Email không gửi được: đây là lần duy nhất mật khẩu mới được hiển thị
+        Modal.warning({
+          title: "Chưa gửi được email mật khẩu mới",
+          content: (
+            <>
+              <p>Hãy chép mật khẩu này và báo cho nhân viên. Đóng hộp thoại là không xem lại được.</p>
+              <Typography.Text copyable className="!font-mono text-lg">{result.password}</Typography.Text>
+            </>
+          ),
+          okText: "Đã chép, đóng",
+          keyboard: false,
+        });
+      } else {
+        message.success(
+          result.message || "Reset mật khẩu thành công. Mật khẩu mới đã được gửi qua email."
+        );
+      }
     } catch (error: any) {
       console.error("Reset password error:", error);
       const errorMessage = error.message || "Không thể reset mật khẩu";
@@ -264,7 +281,7 @@ export default function EmployeeDetailPage() {
   // TỰ VIẾT
   return (
     <Layout style={{ minHeight: "100vh" }}>
-      <Content className="m-4 p-4 bg-white rounded shadow relative">
+      <Content className="p-6 relative">
         {(loading || saving) && (
           <div className="absolute inset-0 bg-white/60 flex justify-center items-center z-50">
             <Spin size="large" />
@@ -275,9 +292,9 @@ export default function EmployeeDetailPage() {
           className={`transition-opacity duration-300 ${loading ? "opacity-50" : "opacity-100"
             }`}
         >
-          <div className="flex justify-between items-center mb-6">
-            <h2 className="text-3xl font-bold">Chi tiết Nhân viên</h2>
-            <div className="flex gap-2">
+          <div className="flex flex-wrap gap-3 justify-between items-center mb-6">
+            <h1 className="text-headline">Chi tiết Nhân viên</h1>
+            <div className="flex flex-wrap gap-2">
               <Button onClick={() => router.push("/dashboard/employees")}>
                 Quay lại
               </Button>
@@ -293,7 +310,7 @@ export default function EmployeeDetailPage() {
 
           <Card title="Thông tin nhân viên" className="mb-6">
             <div style={{ display: !editMode ? "block" : "none" }}>
-              <Descriptions bordered column={2} size="middle">
+              <Descriptions bordered column={descriptionColumns} size="middle">
                 <Descriptions.Item label="Họ và tên">
                   {employee?.fullname}
                 </Descriptions.Item>
@@ -337,7 +354,7 @@ export default function EmployeeDetailPage() {
               onFinish={handleSave}
               style={{ display: editMode ? "block" : "none" }}
             >
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
                 <Form.Item
                   label="Họ và tên"
                   name="fullname"
@@ -420,7 +437,7 @@ export default function EmployeeDetailPage() {
 
           <Card title="Thông tin tài khoản đăng nhập">
             {account ? (
-              <Descriptions bordered size="middle" column={2}>
+              <Descriptions bordered size="middle" column={descriptionColumns}>
                 <Descriptions.Item label="Tên đăng nhập">
                   {account.username}
                 </Descriptions.Item>
@@ -594,7 +611,7 @@ export default function EmployeeDetailPage() {
                         </div>
                         <div>
                           <div className="text-gray-500 text-sm">Thực nhận</div>
-                          <div className="font-bold text-blue-600 text-lg">
+                          <div className="font-bold text-primary text-lg">
                             {payroll.net_salary?.toLocaleString("vi-VN")} đ
                           </div>
                         </div>

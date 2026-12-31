@@ -1,12 +1,12 @@
 // TỰ VIẾT
-import Link from "next/link";
 import {
     DashboardOutlined,
-    SolutionOutlined,
+    CalendarOutlined,
     TeamOutlined,
     ScheduleOutlined,
     AreaChartOutlined,
-    UserOutlined,
+    ImportOutlined,
+    FileTextOutlined,
     IdcardOutlined,
     MedicineBoxOutlined,
     DollarOutlined
@@ -15,44 +15,44 @@ import {
 export const getMenuByRole = (role: string) => {
     const allMenus = {
         admin: [
-            { key: "1", icon: <DashboardOutlined />, label: "Dashboard", href: "/dashboard" },
-            { key: "6", icon: <UserOutlined />, label: "Nhân viên", href: "/dashboard/employees" },
+            { key: "1", icon: <DashboardOutlined />, label: "Tổng quan", href: "/dashboard" },
+            { key: "6", icon: <IdcardOutlined />, label: "Nhân viên", href: "/dashboard/employees" },
             { key: "2", icon: <TeamOutlined />, label: "Bệnh nhân", href: "/dashboard/patients" },
-            { key: "4", icon: <ScheduleOutlined />, label: "Lịch hẹn", href: "/dashboard/appointments" },
+            { key: "4", icon: <CalendarOutlined />, label: "Lịch hẹn", href: "/dashboard/appointments" },
             { key: "7", icon: <ScheduleOutlined />, label: "Lịch trực", href: "/dashboard/schedules" },
-            { key: "8", icon: <MedicineBoxOutlined />, label: "DS Thuốc", href: "/dashboard/medicines" },
-            { key: "9", icon: <MedicineBoxOutlined />, label: "DS Nhập thuốc", href: "/dashboard/medicine-imports" },
-            { key: "10", icon: <DollarOutlined />, label: "Hoá đơn", href: "/dashboard/invoices" },
-            { key: "11", icon: <ScheduleOutlined />, label: "Bảng lương", href: "/dashboard/payroll" },
+            { key: "8", icon: <MedicineBoxOutlined />, label: "Thuốc", href: "/dashboard/medicines" },
+            { key: "9", icon: <ImportOutlined />, label: "Nhập thuốc", href: "/dashboard/medicine-imports" },
+            { key: "10", icon: <FileTextOutlined />, label: "Hoá đơn", href: "/dashboard/invoices" },
+            { key: "11", icon: <DollarOutlined />, label: "Bảng lương", href: "/dashboard/payroll" },
         ],
         doctor: [
-            { key: "1", icon: <IdcardOutlined />, label: "Dashboard", href: "/dashboard" },
+            { key: "1", icon: <DashboardOutlined />, label: "Tổng quan", href: "/dashboard" },
             { key: "2", icon: <TeamOutlined />, label: "Bệnh nhân", href: "/dashboard/patients" },
-            { key: "3", icon: <ScheduleOutlined />, label: "Lịch hẹn", href: "/dashboard/appointments" },
+            { key: "3", icon: <CalendarOutlined />, label: "Lịch hẹn", href: "/dashboard/appointments" },
             { key: "4", icon: <ScheduleOutlined />, label: "Lịch trực", href: "/dashboard/schedules" },
         ],
         nurse: [
-            { key: "1", icon: <IdcardOutlined />, label: "Dashboard", href: "/dashboard" },
+            { key: "1", icon: <DashboardOutlined />, label: "Tổng quan", href: "/dashboard" },
             { key: "2", icon: <TeamOutlined />, label: "Bệnh nhân", href: "/dashboard/patients" },
             { key: "3", icon: <ScheduleOutlined />, label: "Lịch trực", href: "/dashboard/schedules" },
         ],
         receptionist: [
-            { key: "1", icon: <DashboardOutlined />, label: "Dashboard", href: "/dashboard" },
+            { key: "1", icon: <DashboardOutlined />, label: "Tổng quan", href: "/dashboard" },
             { key: "2", icon: <TeamOutlined />, label: "Bệnh nhân", href: "/dashboard/patients" },
-            { key: "3", icon: <ScheduleOutlined />, label: "Lịch hẹn", href: "/dashboard/appointments" },
+            { key: "3", icon: <CalendarOutlined />, label: "Lịch hẹn", href: "/dashboard/appointments" },
             { key: "4", icon: <ScheduleOutlined />, label: "Lịch trực", href: "/dashboard/schedules" },
         ],
         accountant: [
-            { key: "1", icon: <IdcardOutlined />, label: "Dashboard", href: "/dashboard" },
-            { key: "2", icon: <AreaChartOutlined />, label: "Hoá đơn", href: "/dashboard/invoices" },
+            { key: "1", icon: <DashboardOutlined />, label: "Tổng quan", href: "/dashboard" },
+            { key: "2", icon: <FileTextOutlined />, label: "Hoá đơn", href: "/dashboard/invoices" },
             { key: "4", icon: <AreaChartOutlined />, label: "Báo cáo", href: "/dashboard/report" },
             { key: "5", icon: <ScheduleOutlined />, label: "Lịch trực", href: "/dashboard/schedules" },
-            { key: "6", icon: <ScheduleOutlined />, label: "Bảng lương", href: "/dashboard/payroll" },
+            { key: "6", icon: <DollarOutlined />, label: "Bảng lương", href: "/dashboard/payroll" },
         ],
         pharmacist: [
-            { key: "1", icon: <MedicineBoxOutlined />, label: "Dashboard", href: "/dashboard" },
-            { key: "2", icon: <MedicineBoxOutlined />, label: "DS Thuốc", href: "/dashboard/medicines" },
-            { key: "3", icon: <MedicineBoxOutlined />, label: "DS Nhập thuốc", href: "/dashboard/medicine-imports" },
+            { key: "1", icon: <DashboardOutlined />, label: "Tổng quan", href: "/dashboard" },
+            { key: "2", icon: <MedicineBoxOutlined />, label: "Thuốc", href: "/dashboard/medicines" },
+            { key: "3", icon: <ImportOutlined />, label: "Nhập thuốc", href: "/dashboard/medicine-imports" },
             { key: "4", icon: <ScheduleOutlined />, label: "Lịch trực", href: "/dashboard/schedules" },
         ],
     };

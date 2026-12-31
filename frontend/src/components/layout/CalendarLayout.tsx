@@ -20,6 +20,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { Check, Clock, Hourglass, Pencil, Plus, Trash2, X, type LucideIcon } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import {
   updateAppointment,
@@ -28,6 +29,16 @@ import {
   type UpdateAppointmentData,
   type CreateAppointmentData,
 } from "@/lib/services/appointmentsService";
+
+// Mỗi trạng thái có biểu tượng riêng để không phải phân biệt chỉ bằng màu
+const STATUS_STYLE: Record<string, { className: string; Icon: LucideIcon }> = {
+  Scheduled: { className: "bg-primary-50 text-primary-700 border-primary-200", Icon: Clock },
+  Completed: { className: "bg-success-50 text-success-foreground border-success-200", Icon: Check },
+  Pending: { className: "bg-warning-50 text-warning-foreground border-warning-200", Icon: Hourglass },
+  Cancelled: { className: "bg-gray-100 text-gray-600 border-gray-300 line-through", Icon: X },
+};
+const statusStyle = (status: string) =>
+  STATUS_STYLE[status] ?? { className: "bg-gray-100 text-gray-700 border-gray-300", Icon: Clock };
 
 type Appointment = {
   id: string;
@@ -539,7 +550,7 @@ export default function CalendarLayout({
   return (
     <>
       <Card>
-        <CardHeader className="flex items-center justify-between">
+        <CardHeader className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <button
               onClick={() => {
@@ -556,7 +567,7 @@ export default function CalendarLayout({
                   return newMonth;
                 });
               }}
-              className="px-3 py-1 border rounded hover:bg-muted"
+              aria-label="Tháng trước" className="flex size-11 items-center justify-center rounded-lg border-[1.5px] border-primary bg-white text-primary hover:bg-primary-50"
             >
               ←
             </button>
@@ -580,29 +591,28 @@ export default function CalendarLayout({
                   return newMonth;
                 });
               }}
-              className="px-3 py-1 border rounded hover:bg-muted"
+              aria-label="Tháng sau" className="flex size-11 items-center justify-center rounded-lg border-[1.5px] border-primary bg-white text-primary hover:bg-primary-50"
             >
               →
             </button>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             {canManage && (
               <Button
                 onClick={handleCreateNew}
-                className="bg-primary hover:bg-primary/90"
               >
-                ➕ Tạo lịch hẹn mới
+                <Plus /> Tạo lịch hẹn mới
               </Button>
             )}
 
             {/* Toggle hiển thị lịch hẹn cũ */}
-            <label className="flex items-center gap-2 cursor-pointer">
+            <label className="flex min-h-[44px] items-center gap-2 cursor-pointer">
               <input
                 type="checkbox"
                 checked={showOldAppointments}
                 onChange={(e) => setShowOldAppointments(e.target.checked)}
-                className="w-4 h-4 text-primary border-gray-300 rounded focus:ring-primary"
+                className="size-5 accent-primary"
               />
               <span className="text-sm text-muted-foreground">
                 Hiển thị lịch hẹn cũ
@@ -610,12 +620,12 @@ export default function CalendarLayout({
             </label>
 
             {mounted && (
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <Select
                   value={currentMonth.toString()}
                   onValueChange={(v) => setCurrentMonth(parseInt(v))}
                 >
-                  <SelectTrigger className="w-[120px]">
+                  <SelectTrigger aria-label="Tháng" className="w-[140px]">
                     <SelectValue placeholder="Chọn tháng" />
                   </SelectTrigger>
                   <SelectContent>
@@ -631,7 +641,7 @@ export default function CalendarLayout({
                   value={currentYear.toString()}
                   onValueChange={(v) => setCurrentYear(parseInt(v))}
                 >
-                  <SelectTrigger className="w-[100px]">
+                  <SelectTrigger aria-label="Năm" className="w-[110px]">
                     <SelectValue placeholder="Chọn năm" />
                   </SelectTrigger>
                   <SelectContent>
@@ -647,21 +657,21 @@ export default function CalendarLayout({
           </div>
         </CardHeader>
 
-        <CardContent>
-          <div className="grid grid-cols-7 gap-2 text-center font-semibold">
+        <CardContent className="overflow-x-auto">
+          <div className="grid min-w-[640px] grid-cols-7 gap-2 text-center text-sm font-semibold text-muted-foreground">
             {weekdays.map((day) => (
               <div key={day}>{day}</div>
             ))}
           </div>
 
-          <div className="grid grid-cols-7 gap-2 mt-2">
+          <div className="grid min-w-[640px] grid-cols-7 gap-2 mt-2">
             {weeks.map((week, wi) =>
               week.map((date, di) => {
                 if (!date)
                   return (
                     <div
                       key={wi + "-" + di}
-                      className="p-4 border rounded bg-muted"
+                      className="p-4 border rounded-lg bg-muted"
                     ></div>
                   );
 
@@ -676,36 +686,41 @@ export default function CalendarLayout({
                   <div
                     key={wi + "-" + di}
                     onClick={() => isClickable && handleClickDate(date)}
+                    {...(isClickable && {
+                      role: "button",
+                      tabIndex: 0,
+                      onKeyDown: (e: React.KeyboardEvent) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          handleClickDate(date);
+                        }
+                      },
+                    })}
                     className={cn(
-                      "p-2 border rounded text-sm min-h-[80px] text-left transition",
+                      "min-w-0 p-2 border rounded-lg text-sm min-h-[96px] text-left transition-colors",
                       date.toDateString() === today.toDateString() &&
-                      "bg-blue-100 font-bold",
-                      isClickable && "cursor-pointer hover:bg-blue-50",
-                      !isClickable && "cursor-default opacity-50",
+                      "bg-primary-100 font-bold",
+                      isClickable && "cursor-pointer hover:bg-primary-50",
+                      !isClickable && "cursor-default text-muted-foreground",
                       isPastDate && !showOldAppointments && "bg-gray-50"
                     )}
                   >
                     <div className="font-medium">{date.getDate()}</div>
                     <div className="space-y-1 mt-1">
                       {dayAppointments.length > 0 ? (
-                        dayAppointments.map((a, i) => (
-                          <div
-                            key={i}
-                            className={cn(
-                              "p-1 rounded text-xs truncate",
-                              a.status === "Scheduled" &&
-                              "bg-green-100 text-green-700",
-                              a.status === "Pending" &&
-                              "bg-yellow-100 text-yellow-700",
-                              a.status === "Cancelled" &&
-                              "bg-red-100 text-red-700",
-                              a.status === "Completed" &&
-                              "bg-blue-100 text-blue-700"
-                            )}
-                          >
-                            {a.patientName}
-                          </div>
-                        ))
+                        dayAppointments.map((a, i) => {
+                          const { className, Icon } = statusStyle(a.status);
+                          return (
+                            <div
+                              key={i}
+                              title={`${a.patientName} (${mapUiToApiStatus(a.status)})`}
+                              className={cn("flex items-center gap-1 rounded border px-1.5 py-1 text-xs font-normal", className)}
+                            >
+                              <Icon className="size-3 shrink-0" aria-label={mapUiToApiStatus(a.status)} />
+                              <span className="truncate">{a.patientName}</span>
+                            </div>
+                          );
+                        })
                       ) : (
                         <div className="text-muted-foreground text-xs italic">
                           &nbsp;
@@ -738,10 +753,10 @@ export default function CalendarLayout({
           }
         }}
       >
-        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="sm:max-w-3xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle className="text-xl font-bold">
-              📅 Lịch hẹn ngày{" "}
+            <DialogTitle>
+              Lịch hẹn ngày{" "}
               {selectedDate &&
                 selectedDate.toLocaleDateString("vi-VN", {
                   weekday: "long",
@@ -757,20 +772,20 @@ export default function CalendarLayout({
 
           <div className="space-y-4 mt-4">
             {isEditing && editingAppointment ? (
-              <Card className="p-6 border-2 shadow-lg">
+              <Card className="border-0 p-0 shadow-none">
                 <div className="flex items-center justify-between mb-4">
                   <h3 className="text-lg font-semibold text-primary">
-                    ✏️ Chỉnh sửa lịch hẹn
+                    Chỉnh sửa lịch hẹn
                   </h3>
-                  <Button variant="ghost" size="sm" onClick={handleCancel}>
-                    ✕
+                  <Button variant="ghost" size="icon" aria-label="Đóng chỉnh sửa" onClick={handleCancel}>
+                    <X />
                   </Button>
                 </div>
                 <div className="space-y-4">
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
-                      <label className="block text-sm font-medium mb-2">
-                        Bệnh nhân <span className="text-red-500">*</span>
+                      <label htmlFor="appt-1" className="block text-sm font-medium mb-2">
+                        Bệnh nhân <span className="text-destructive">*</span>
                       </label>
                       <Select
                         value={formData.patient_id}
@@ -778,7 +793,7 @@ export default function CalendarLayout({
                           setFormData({ ...formData, patient_id: value })
                         }
                       >
-                        <SelectTrigger>
+                        <SelectTrigger id="appt-1" className="w-full">
                           <SelectValue placeholder="Chọn bệnh nhân" />
                         </SelectTrigger>
                         <SelectContent>
@@ -792,8 +807,8 @@ export default function CalendarLayout({
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium mb-2">
-                        Bác sĩ <span className="text-red-500">*</span>
+                      <label htmlFor="appt-2" className="block text-sm font-medium mb-2">
+                        Bác sĩ <span className="text-destructive">*</span>
                       </label>
                       <Select
                         value={formData.doctor_id}
@@ -801,7 +816,7 @@ export default function CalendarLayout({
                           setFormData({ ...formData, doctor_id: value })
                         }
                       >
-                        <SelectTrigger>
+                        <SelectTrigger id="appt-2" className="w-full">
                           <SelectValue placeholder="Chọn bác sĩ" />
                         </SelectTrigger>
                         <SelectContent>
@@ -815,12 +830,12 @@ export default function CalendarLayout({
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
-                      <label className="block text-sm font-medium mb-2">
-                        Ngày và giờ hẹn <span className="text-red-500">*</span>
+                      <label htmlFor="appt-3" className="block text-sm font-medium mb-2">
+                        Ngày và giờ hẹn <span className="text-destructive">*</span>
                       </label>
-                      <Input
+                      <Input id="appt-3"
                         type="datetime-local"
                         value={formData.appointment_date}
                         onChange={(e) =>
@@ -834,8 +849,8 @@ export default function CalendarLayout({
 
 
                     <div>
-                      <label className="block text-sm font-medium mb-2">
-                        Trạng thái <span className="text-red-500">*</span>
+                      <label htmlFor="appt-4" className="block text-sm font-medium mb-2">
+                        Trạng thái <span className="text-destructive">*</span>
                       </label>
                       <Select
                         value={formData.status}
@@ -843,7 +858,7 @@ export default function CalendarLayout({
                           setFormData({ ...formData, status: value })
                         }
                       >
-                        <SelectTrigger>
+                        <SelectTrigger id="appt-4" className="w-full">
                           <SelectValue placeholder="Chọn trạng thái" />
                         </SelectTrigger>
                         <SelectContent>
@@ -857,10 +872,10 @@ export default function CalendarLayout({
 
 
                   <div>
-                    <label className="block text-sm font-medium mb-2">
+                    <label htmlFor="appt-5" className="block text-sm font-medium mb-2">
                       Lý do khám
                     </label>
-                    <Input
+                    <Input id="appt-5"
                       value={formData.reason || ""}
                       onChange={(e) =>
                         setFormData({ ...formData, reason: e.target.value })
@@ -874,7 +889,7 @@ export default function CalendarLayout({
                       Hủy
                     </Button>
                     <Button onClick={handleSave} disabled={isSaving}>
-                      {isSaving ? "⏳ Đang lưu..." : "💾 Lưu thay đổi"}
+                      {isSaving ? "Đang lưu..." : "Lưu thay đổi"}
                     </Button>
                   </div>
                 </div>
@@ -894,42 +909,35 @@ export default function CalendarLayout({
                     minute: "2-digit",
                   }
                 );
-                const statusColors = {
-                  Scheduled: "bg-green-100 text-green-800 border-green-300",
-                  Pending: "bg-yellow-100 text-yellow-800 border-yellow-300",
-                  Cancelled: "bg-red-100 text-red-800 border-red-300",
-                  Completed: "bg-blue-100 text-blue-800 border-blue-300",
-                };
-                const statusColor =
-                  statusColors[a.status as keyof typeof statusColors] ||
-                  "bg-gray-100 text-gray-800 border-gray-300";
+                const { className: statusColor, Icon: StatusIcon } = statusStyle(a.status);
 
                 return (
                   <Card
                     key={a.id}
-                    className="p-5 border-2 hover:shadow-lg transition-all duration-200 hover:border-primary/50"
+                    className="p-5 transition-shadow hover:shadow-md"
                   >
                     <div className="flex items-start justify-between gap-4">
                       <div className="flex-1 space-y-3">
                         <div className="flex items-center gap-3">
                           <span
                             className={cn(
-                              "px-3 py-1 rounded-md text-xs font-bold border-2 uppercase",
+                              "inline-flex items-center gap-1.5 px-3 py-1 rounded text-xs font-bold border uppercase",
                               statusColor
                             )}
                           >
+                            <StatusIcon className="size-3.5" aria-hidden />
                             {mapUiToApiStatus(a.status)}
                           </span>
                           <div className="flex items-center gap-1 text-sm font-medium text-muted-foreground">
-                            <span>🕐</span>
-                            <span>{time}</span>
+                            <Clock className="size-4" aria-hidden />
+                            <span className="font-mono">{time}</span>
                           </div>
                         </div>
 
                         <div className="space-y-2">
                           <div className="flex items-center gap-2">
                             <span className="text-sm font-semibold text-primary min-w-[80px]">
-                              👨‍⚕️ Bác sĩ:
+                              Bác sĩ:
                             </span>
                             <span className="text-sm text-foreground">
                               {a.doctorName}
@@ -937,7 +945,7 @@ export default function CalendarLayout({
                           </div>
                           <div className="flex items-center gap-2">
                             <span className="text-sm font-semibold text-primary min-w-[80px]">
-                              👤 Bệnh nhân:
+                              Bệnh nhân:
                             </span>
                             <span className="text-sm text-foreground">
                               {a.patientName}
@@ -946,7 +954,7 @@ export default function CalendarLayout({
                           {a.reason && (
                             <div className="flex items-start gap-2 pt-1">
                               <span className="text-sm font-semibold text-primary min-w-[80px]">
-                                📝 Lý do:
+                                Lý do:
                               </span>
                               <span className="text-sm text-muted-foreground">
                                 {a.reason}
@@ -959,21 +967,21 @@ export default function CalendarLayout({
                       {canManage && (
                         <div className="flex flex-col gap-2">
                           <Button
-                            variant="default"
+                            variant="outline"
                             size="sm"
                             onClick={() => handleEdit(a)}
-                            className="min-w-[120px] bg-yellow-500 "
+                            className="min-w-[120px]"
                           >
-                            ✏️ Chỉnh sửa
+                            <Pencil /> Chỉnh sửa
                           </Button>
                           <Button
                             variant="destructive"
                             size="sm"
                             onClick={() => handleDelete(a.id)}
                             disabled={deletingId === a.id}
-                            className="min-w-[120px] bg-red-500 "
+                            className="min-w-[120px]"
                           >
-                            {deletingId === a.id ? "⏳ Đang xóa..." : "🗑️ Xóa"}
+                            <Trash2 /> {deletingId === a.id ? "Đang xóa..." : "Xóa"}
                           </Button>
                         </div>
                       )}
@@ -1003,10 +1011,10 @@ export default function CalendarLayout({
           }
         }}
       >
-        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="sm:max-w-3xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle className="text-xl font-bold">
-              ➕ Tạo lịch hẹn mới
+            <DialogTitle>
+              Tạo lịch hẹn mới
             </DialogTitle>
             <DialogDescription>
               Điền thông tin để tạo lịch hẹn mới cho bệnh nhân
@@ -1014,12 +1022,12 @@ export default function CalendarLayout({
           </DialogHeader>
 
           <div className="mt-4">
-            <Card className="p-6 border-2 shadow-lg">
+            <Card className="border-0 p-0 shadow-none">
               <div className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
-                    <label className="block text-sm font-medium mb-2">
-                      Bệnh nhân <span className="text-red-500">*</span>
+                    <label htmlFor="appt-6" className="block text-sm font-medium mb-2">
+                      Bệnh nhân <span className="text-destructive">*</span>
                     </label>
                     <Select
                       value={formData.patient_id}
@@ -1027,7 +1035,7 @@ export default function CalendarLayout({
                         setFormData({ ...formData, patient_id: value })
                       }
                     >
-                      <SelectTrigger>
+                      <SelectTrigger id="appt-6" className="w-full">
                         <SelectValue placeholder="Chọn bệnh nhân" />
                       </SelectTrigger>
                       <SelectContent>
@@ -1041,8 +1049,8 @@ export default function CalendarLayout({
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium mb-2">
-                      Bác sĩ <span className="text-red-500">*</span>
+                    <label htmlFor="appt-7" className="block text-sm font-medium mb-2">
+                      Bác sĩ <span className="text-destructive">*</span>
                     </label>
                     <Select
                       value={formData.doctor_id}
@@ -1050,7 +1058,7 @@ export default function CalendarLayout({
                         setFormData({ ...formData, doctor_id: value })
                       }
                     >
-                      <SelectTrigger>
+                      <SelectTrigger id="appt-7" className="w-full">
                         <SelectValue placeholder="Chọn bác sĩ" />
                       </SelectTrigger>
                       <SelectContent>
@@ -1064,12 +1072,12 @@ export default function CalendarLayout({
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
-                    <label className="block text-sm font-medium mb-2">
-                      Ngày và giờ hẹn <span className="text-red-500">*</span>
+                    <label htmlFor="appt-8" className="block text-sm font-medium mb-2">
+                      Ngày và giờ hẹn <span className="text-destructive">*</span>
                     </label>
-                    <Input
+                    <Input id="appt-8"
                       type="datetime-local"
                       value={formData.appointment_date}
                       onChange={(e) =>
@@ -1082,8 +1090,8 @@ export default function CalendarLayout({
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium mb-2">
-                      Trạng thái <span className="text-red-500">*</span>
+                    <label htmlFor="appt-9" className="block text-sm font-medium mb-2">
+                      Trạng thái <span className="text-destructive">*</span>
                     </label>
                     <Select
                       value={formData.status}
@@ -1091,7 +1099,7 @@ export default function CalendarLayout({
                         setFormData({ ...formData, status: value })
                       }
                     >
-                      <SelectTrigger>
+                      <SelectTrigger id="appt-9" className="w-full">
                         <SelectValue placeholder="Chọn trạng thái" />
                       </SelectTrigger>
                       <SelectContent>
@@ -1104,10 +1112,10 @@ export default function CalendarLayout({
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium mb-2">
+                  <label htmlFor="appt-10" className="block text-sm font-medium mb-2">
                     Lý do khám
                   </label>
-                  <Input
+                  <Input id="appt-10"
                     value={formData.reason || ""}
                     onChange={(e) =>
                       setFormData({ ...formData, reason: e.target.value })
@@ -1127,7 +1135,7 @@ export default function CalendarLayout({
                     Hủy
                   </Button>
                   <Button onClick={handleSaveCreate} disabled={isSaving}>
-                    {isSaving ? "⏳ Đang tạo..." : "💾 Tạo lịch hẹn"}
+                    {isSaving ? "Đang tạo..." : "Tạo lịch hẹn"}
                   </Button>
                 </div>
               </div>
@@ -1140,7 +1148,7 @@ export default function CalendarLayout({
       <Dialog open={conflictModalOpen} onOpenChange={(v) => setConflictModalOpen(v)}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle className="text-lg font-bold text-red-600">⚠️ Lịch trùng</DialogTitle>
+            <DialogTitle className="text-lg font-bold text-destructive">Lịch trùng</DialogTitle>
             <DialogDescription>{conflictInfo}</DialogDescription>
           </DialogHeader>
           <div className="flex gap-2 justify-end pt-4">
@@ -1163,8 +1171,8 @@ export default function CalendarLayout({
       >
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle className="text-xl font-bold text-red-600">
-              ⚠️ Xác nhận xóa lịch hẹn
+            <DialogTitle className="text-xl font-bold text-destructive">
+              Xác nhận xóa lịch hẹn
             </DialogTitle>
             <DialogDescription className="pt-2">
               Bạn có chắc chắn muốn xóa lịch hẹn này? Lịch hẹn sẽ bị ẩn khỏi lịch (chỉ Admin có thể khôi phục).
@@ -1186,9 +1194,8 @@ export default function CalendarLayout({
               variant="destructive"
               onClick={confirmDelete}
               disabled={deletingId !== null}
-              className="bg-red-600 hover:bg-red-700"
             >
-              {deletingId !== null ? "⏳ Đang xóa..." : "Xóa"}
+              {deletingId !== null ? "Đang xóa..." : "Xóa"}
             </Button>
           </div>
         </DialogContent>

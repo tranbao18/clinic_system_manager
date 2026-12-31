@@ -176,7 +176,6 @@ export default function PatientsPage() {
             render: (_, record) => (
                 <div className="flex gap-2">
                     <Button
-                        type="primary"
                         onClick={() => router.push(`/dashboard/patients/${record._id}`)}
                     >
                         Xem chi tiết
@@ -198,7 +197,7 @@ export default function PatientsPage() {
     // TỰ VIẾT
     return (
         <div className="p-6">
-            <h1 className="text-2xl font-bold mb-4">Danh sách bệnh nhân</h1>
+            <h1 className="text-headline mb-4">Danh sách bệnh nhân</h1>
 
             <Space className="mb-4 flex flex-wrap" align="center">
                 <Search
@@ -211,6 +210,7 @@ export default function PatientsPage() {
 
                 <Select
                     placeholder="Lọc theo giới tính"
+                    aria-label="Lọc theo giới tính"
                     allowClear
                     onChange={onGenderChange}
                     style={{ width: 200 }}

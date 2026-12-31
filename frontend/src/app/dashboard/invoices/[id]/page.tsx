@@ -1,5 +1,6 @@
 "use client";
 
+import StatusTag from "@/components/StatusTag";
 import { useCallback, useEffect, useState, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
 import {
@@ -17,7 +18,6 @@ import {
     InputNumber,
     Select,
     DatePicker,
-    Tag,
     Typography,
     Divider,
     Empty,
@@ -49,9 +49,9 @@ const getStatusColor = (status: string) => {
         case "Paid":
             return "green";
         case "Partial":
-            return "orange";
+            return "blue";
         case "Unpaid":
-            return "red";
+            return "orange";
         default:
             return "default";
     }
@@ -440,14 +440,14 @@ export default function InvoiceDetailPage() {
                 </Button>
             </Space>
 
-            <Title level={2}>Chi tiết Hóa đơn</Title>
+            <h1 className="mb-4 text-headline">Chi tiết Hóa đơn</h1>
 
             <Row gutter={[16, 16]}>
                 <Col xs={24} lg={16}>
                     <Card title="Thông tin Hóa đơn" style={{ marginBottom: "16px" }}>
                         <Descriptions column={1} bordered>
                             <Descriptions.Item label="Mã hóa đơn">
-                                <Text copyable={{ text: invoice._id }}>{invoice._id}</Text>
+                                <Text className="!font-mono" copyable={{ text: invoice._id }}>{invoice._id}</Text>
                             </Descriptions.Item>
                             <Descriptions.Item label="Bệnh nhân">
                                 {patient?.fullname || "N/A"}
@@ -458,24 +458,24 @@ export default function InvoiceDetailPage() {
                                     : "N/A"}
                             </Descriptions.Item>
                             <Descriptions.Item label="Tổng tiền">
-                                <Text strong style={{ fontSize: "18px", color: "#1890ff" }}>
+                                <Text strong className="!text-lg !text-primary">
                                     {invoice.total_amount?.toLocaleString("vi-VN")} đ
                                 </Text>
                             </Descriptions.Item>
                             <Descriptions.Item label="Đã thanh toán">
-                                <Text strong style={{ fontSize: "16px", color: "#52c41a" }}>
+                                <Text strong className="!text-success-foreground">
                                     {totalPaid.toLocaleString("vi-VN")} đ
                                 </Text>
                             </Descriptions.Item>
                             <Descriptions.Item label="Còn lại">
-                                <Text strong style={{ fontSize: "16px", color: remaining > 0 ? "#ff4d4f" : "#52c41a" }}>
+                                <Text strong className={remaining > 0 ? "!text-warning-foreground" : "!text-success-foreground"}>
                                     {remaining.toLocaleString("vi-VN")} đ
                                 </Text>
                             </Descriptions.Item>
                             <Descriptions.Item label="Trạng thái">
-                                <Tag color={getStatusColor(invoice.status)}>
+                                <StatusTag color={getStatusColor(invoice.status)}>
                                     {getStatusText(invoice.status)}
-                                </Tag>
+                                </StatusTag>
                             </Descriptions.Item>
                             <Descriptions.Item label="Ngày tạo">
                                 {dayjs(invoice.created_at).format("DD/MM/YYYY HH:mm")}
@@ -523,7 +523,7 @@ export default function InvoiceDetailPage() {
                             <div>
                                 <Text type="secondary">Đã thanh toán:</Text>
                                 <br />
-                                <Title level={4} style={{ margin: 0, color: "#52c41a" }}>
+                                <Title level={4} className="!m-0 !text-success-foreground">
                                     {totalPaid.toLocaleString("vi-VN")} đ
                                 </Title>
                             </div>
@@ -531,7 +531,7 @@ export default function InvoiceDetailPage() {
                             <div>
                                 <Text type="secondary">Còn lại:</Text>
                                 <br />
-                                <Title level={4} style={{ margin: 0, color: remaining > 0 ? "#ff4d4f" : "#52c41a" }}>
+                                <Title level={4} className={`!m-0 ${remaining > 0 ? "!text-warning-foreground" : "!text-success-foreground"}`}>
                                     {remaining.toLocaleString("vi-VN")} đ
                                 </Title>
                             </div>

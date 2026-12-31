@@ -139,6 +139,7 @@ export default function EmployeesPage() {
           {canDelete && (
             <Popconfirm
               title="Bạn có chắc muốn xóa nhân viên này?"
+              description="Tài khoản sẽ bị khóa. Bệnh án, lịch hẹn và bảng lương vẫn được giữ."
               onConfirm={() => handleDelete(record._id)}
               okText="Xóa"
               cancelText="Hủy"
@@ -181,10 +182,10 @@ export default function EmployeesPage() {
   return (
     <Layout style={{ minHeight: "100vh" }}>
       <Layout>
-        <Content className="m-4 p-4 bg-white rounded shadow">
-          <div className="flex justify-between items-center mb-4">
-            <h2 className="text-3xl font-bold">Danh sách Nhân viên</h2>
-            <div className="flex gap-2">
+        <Content className="p-6">
+          <div className="flex flex-wrap justify-between items-center gap-4 mb-4">
+            <h1 className="text-headline">Danh sách Nhân viên</h1>
+            <div className="flex flex-wrap gap-2">
               {canDelete && (
                 <Button
                   onClick={() => router.push("/dashboard/employees/disabled")}
@@ -202,7 +203,7 @@ export default function EmployeesPage() {
           </div>
 
           {/* Tìm kiếm & Lọc */}
-          <div className="flex gap-4 mb-4">
+          <div className="flex flex-wrap gap-4 mb-4">
             <Search
               placeholder="Tìm theo tên nhân viên"
               onSearch={onSearch}
@@ -214,6 +215,7 @@ export default function EmployeesPage() {
             <Select
               allowClear
               placeholder="Lọc theo chức vụ"
+              aria-label="Lọc theo chức vụ"
               onChange={onFilterByRole}
               className="w-60"
               options={[

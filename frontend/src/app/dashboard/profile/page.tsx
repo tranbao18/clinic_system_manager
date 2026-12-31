@@ -8,8 +8,6 @@ import {
   Divider,
   Spin,
   message,
-  Row,
-  Col,
   Button,
   Form,
   Input,
@@ -21,14 +19,14 @@ import {
   MailOutlined,
   PhoneOutlined,
   IdcardOutlined,
-  EnvironmentOutlined,
+  GiftOutlined,
   CalendarOutlined,
 } from "@ant-design/icons";
 import { useRouter } from "next/navigation";
 import UsersService from "@/lib/services/usersService";
 import AuthService from "@/lib/services/authService";
 
-const { Title, Text } = Typography;
+const { Text } = Typography;
 
 
 export default function ProfilePage() {
@@ -143,125 +141,38 @@ export default function ProfilePage() {
   };
 
   return (
-    <div className="p-6 flex justify-center bg-gray-50 min-h-screen">
-      <Card
-        className="w-full max-w-3xl shadow-xl rounded-2xl border border-gray-200"
-        styles={{ body: { padding: "2rem" } }}
-      >
-        {/* Header - themed banner */}
-        <div className="w-full mb-6">
-          <div className="relative rounded-2xl overflow-hidden">
-            <div className="bg-gradient-to-r from-[#0ea5a4] to-[#60a5fa] p-6 text-white">
-              <div className="flex items-center gap-6">
-                <Avatar
-                  size={96}
-                  src="/logo_phong_kham.png"
-                  className="!mb-0 ring-4 ring-white bg-white/10"
-                />
-                <div>
-                  <Title className="!mb-0 text-white/90">
-                    {employee?.fullname || user?.username}
-                  </Title>
-                  <Text className="text-white/90">
-                    {employee?.position || user?.role || "Nhân viên"}
-                  </Text>
-
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    <span className="text-xs bg-white/20 px-2 py-1 rounded">ID: {employee?._id || "-"}</span>
-                    <span className="text-xs bg-white/20 px-2 py-1 rounded">Trạng thái: Hoạt động</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* decorative SVG */}
-            <svg className="absolute right-2 top-2 w-20 h-20 opacity-20" viewBox="0 0 24 24" fill="none" aria-hidden>
-              <path d="M12 2v6" stroke="#fff" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
-              <path d="M8 8a4 4 0 1 0 8 0v6a4 4 0 1 1-8 0V8z" stroke="#fff" strokeWidth="1.2" strokeLinecap="round" />
-            </svg>
+    <div className="mx-auto max-w-4xl p-6">
+      <Card>
+        <div className="mb-6 flex flex-wrap items-center gap-4 border-b pb-6">
+          <Avatar size={72} className="!bg-primary" icon={<UserOutlined />} />
+          <div className="min-w-0">
+            <h1 className="text-headline">{employee?.fullname || user?.username}</h1>
+            <p className="text-muted-foreground">{employee?.position || user?.role || "Nhân viên"}</p>
           </div>
         </div>
 
-        <Divider className="border-gray-200" />
-
-        <Row gutter={[16, 16]}>
-          <Col xs={24} sm={12}>
-            <Card className="rounded-xl shadow-sm border border-gray-100" size="small">
-              <div className="flex items-start gap-3">
-                <div className="w-10 h-10 rounded-md bg-gradient-to-br from-[#0ea5a4] to-[#60a5fa] flex items-center justify-center text-white">
-                  <IdcardOutlined />
-                </div>
-                <div>
-                  <Text strong className="block">Mã nhân viên</Text>
-                  <div className="text-sm">{employee?._id || "-"}</div>
-                </div>
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+          {[
+            { icon: <IdcardOutlined />, label: "Mã nhân viên", value: employee?._id, mono: true },
+            { icon: <UserOutlined />, label: "Tài khoản", value: user?.username },
+            { icon: <MailOutlined />, label: "Email", value: employee?.email || user?.email },
+            { icon: <PhoneOutlined />, label: "Điện thoại", value: employee?.phone },
+            { icon: <GiftOutlined />, label: "Ngày sinh", value: employee?.dob && new Date(employee.dob).toLocaleDateString("vi-VN") },
+            { icon: <CalendarOutlined />, label: "Ngày tạo", value: user?.created_at && new Date(user.created_at).toLocaleDateString("vi-VN") },
+          ].map((item) => (
+            <div key={item.label} className="flex items-start gap-3">
+              <span aria-hidden className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-primary-50 text-xl text-primary">
+                {item.icon}
+              </span>
+              <div className="min-w-0">
+                <div className="text-sm text-muted-foreground">{item.label}</div>
+                <div className={`break-words font-semibold ${item.mono ? "font-mono text-sm" : ""}`}>{item.value || "-"}</div>
               </div>
+            </div>
+          ))}
+        </div>
 
-              <Divider className="my-4" />
-
-              <div className="flex items-start gap-3">
-                <div className="w-10 h-10 rounded-md bg-gradient-to-br from-[#7dd3fc] to-[#60a5fa] flex items-center justify-center text-white">
-                  <MailOutlined />
-                </div>
-                <div>
-                  <Text strong className="block">Email</Text>
-                  <div className="text-sm">{employee?.email || user?.email || "-"}</div>
-                </div>
-              </div>
-
-              <Divider className="my-4" />
-
-              <div className="flex items-start gap-3">
-                <div className="w-10 h-10 rounded-md bg-gradient-to-br from-[#34d399] to-[#0ea5a4] flex items-center justify-center text-white">
-                  <PhoneOutlined />
-                </div>
-                <div>
-                  <Text strong className="block">Điện thoại</Text>
-                  <div className="text-sm">{employee?.phone || "-"}</div>
-                </div>
-              </div>
-            </Card>
-          </Col>
-
-          <Col xs={24} sm={12}>
-            <Card className="rounded-xl shadow-sm border border-gray-100" size="small">
-              <div className="flex items-start gap-3">
-                <div className="w-10 h-10 rounded-md bg-gradient-to-br from-[#60a5fa] to-[#7dd3fc] flex items-center justify-center text-white">
-                  <EnvironmentOutlined />
-                </div>
-                <div>
-                  <Text strong className="block">Ngày sinh</Text>
-                  <div className="text-sm">{employee?.dob ? new Date(employee.dob).toLocaleDateString("vi-VN") : "-"}</div>
-                </div>
-              </div>
-
-              <Divider className="my-4" />
-
-              <div className="flex items-start gap-3">
-                <div className="w-10 h-10 rounded-md bg-gradient-to-br from-[#0ea5a4] to-[#34d399] flex items-center justify-center text-white">
-                  <UserOutlined />
-                </div>
-                <div>
-                  <Text strong className="block">Tài khoản</Text>
-                  <div className="text-sm">{user?.username || "-"}</div>
-                </div>
-              </div>
-
-              <Divider className="my-4" />
-
-              <div className="flex items-start gap-3">
-                <div className="w-10 h-10 rounded-md bg-gradient-to-br from-[#60a5fa] to-[#0ea5a4] flex items-center justify-center text-white">
-                  <CalendarOutlined />
-                </div>
-                <div>
-                  <Text strong className="block">Ngày tạo</Text>
-                  <div className="text-sm">{user?.created_at ? new Date(user.created_at).toLocaleDateString("vi-VN") : "-"}</div>
-                </div>
-              </div>
-            </Card>
-          </Col>
-        </Row>
-        <div className="mt-4 flex justify-end gap-2">
+        <div className="mt-8 flex flex-wrap justify-end gap-2">
           <Button onClick={() => {
             openEditModal();
           }}>

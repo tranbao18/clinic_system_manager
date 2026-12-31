@@ -42,6 +42,7 @@ import {
     Invoice,
 } from "@/lib/services/invoiceService";
 import { getAppointments, Appointment, updateAppointment, toIdString } from "@/lib/services/appointmentsService";
+import { descriptionColumns } from "@/lib/theme";
 
 const mapGenderToApiValue = (gender: string) => {
     if (gender === "Nam") return "Male";
@@ -594,22 +595,19 @@ export default function PatientDetailPage() {
             {!isEditing && (
                 <>
                     <Card
-                        title="🩺 Hồ sơ bệnh nhân"
-                        variant="borderless"
-                        className="shadow-md rounded-2xl"
+                        title="Hồ sơ bệnh nhân"
                         extra={
                             <Button
                                 type="primary"
                                 onClick={() => setIsEditing(true)}
-                                className="bg-blue-600"
                             >
                                 Chỉnh sửa
                             </Button>
                         }
                     >
-                        <Descriptions bordered column={2} size="middle">
+                        <Descriptions bordered column={descriptionColumns} size="middle">
                             <Descriptions.Item label="Mã bệnh nhân">
-                                {patient._id}
+                                <span className="font-mono">{patient._id}</span>
                             </Descriptions.Item>
                             <Descriptions.Item label="Họ và tên">
                                 {patient.fullname}
@@ -639,9 +637,7 @@ export default function PatientDetailPage() {
                     </Card>
 
                     <Card
-                        title="🧾 Tiền sử bệnh"
-                        variant="borderless"
-                        className="shadow-md rounded-2xl"
+                        title="Tiền sử bệnh"
                     >
                         {patient.medical_history && patient.medical_history.length > 0 ? (
                             <div className="space-y-3">
@@ -650,7 +646,7 @@ export default function PatientDetailPage() {
                                         key={index}
                                         type="inner"
                                         title={`Khoa: ${entry.khoa}`}
-                                        className="border-l-4 border-blue-500"
+                                        className="border-l-4 border-primary"
                                     >
                                         <p className="text-gray-700">{entry.description}</p>
                                     </Card>
@@ -662,17 +658,14 @@ export default function PatientDetailPage() {
                     </Card>
 
                     <Card
-                        title="📋 Hồ sơ y tế"
-                        variant="borderless"
-                        className="shadow-md rounded-2xl"
+                        title="Hồ sơ y tế"
                         extra={
-                            <Space>
+                            <Space wrap>
                                 {canManageMedicalRecords && (
                                     <Button
                                         type="primary"
                                         icon={<PlusOutlined />}
                                         onClick={handleAddMedicalRecord}
-                                        className="bg-green-600"
                                     >
                                         Thêm hồ sơ y tế
                                     </Button>
@@ -703,7 +696,7 @@ export default function PatientDetailPage() {
                                         <Card
                                             key={record._id}
                                             type="inner"
-                                            className="border-l-4 border-green-500"
+                                            className="border-l-4 border-success"
                                         >
                                             <div className="mb-4 flex justify-end gap-2">
                                                 {record.prescriptions && record.prescriptions.length > 0 && canPrint && (
@@ -766,7 +759,7 @@ export default function PatientDetailPage() {
                                                     </Button>
                                                 )}
                                             </div>
-                                            <Descriptions column={2} size="small">
+                                            <Descriptions column={descriptionColumns} size="small">
                                                 <Descriptions.Item label="Ngày tạo">
                                                     {formatDateTime(record.created_at)}
                                                 </Descriptions.Item>
@@ -858,6 +851,7 @@ export default function PatientDetailPage() {
                                                                         {
                                                                             title: "Liều dùng",
                                                                             dataIndex: "dosage",
+                                                                            className: "font-mono",
                                                                             key: "dosage",
                                                                             width: '25%'
                                                                         },
@@ -869,7 +863,7 @@ export default function PatientDetailPage() {
                                                                     <div className="mt-3 pt-3 border-t border-gray-200">
                                                                         <div className="flex justify-end items-center gap-4">
                                                                             <span className="text-base font-semibold text-gray-700">Tổng tiền toa thuốc:</span>
-                                                                            <span className="text-xl font-bold text-blue-600">
+                                                                            <span className="text-xl font-bold text-primary">
                                                                                 {totalAmount.toLocaleString('vi-VN')} đ
                                                                             </span>
                                                                         </div>
@@ -894,9 +888,7 @@ export default function PatientDetailPage() {
             {/* 🔹 Nếu đang ở chế độ CHỈNH SỬA */}
             {isEditing && (
                 <Card
-                    title="📝 Chỉnh sửa thông tin bệnh nhân"
-                    variant="borderless"
-                    className="shadow-md rounded-2xl"
+                    title="Chỉnh sửa thông tin bệnh nhân"
                 >
                     <Form
                         form={form}
@@ -965,7 +957,6 @@ export default function PatientDetailPage() {
                                 type="primary"
                                 htmlType="submit"
                                 loading={saving}
-                                className="bg-blue-600"
                             >
                                 Cập nhật
                             </Button>
@@ -1175,13 +1166,13 @@ export default function PatientDetailPage() {
                                                                             </div>
                                                                         </Col>
                                                                         <Col span={2}>
-                                                                            <div className={`text-center py-2 px-2 rounded-md border ${stockQuantity > 10 ? 'bg-green-50 border-green-200' :
-                                                                                stockQuantity > 0 ? 'bg-yellow-50 border-yellow-200' :
-                                                                                    'bg-red-50 border-red-200'
+                                                                            <div className={`text-center py-2 px-2 rounded-md border ${stockQuantity > 10 ? 'bg-success-50 border-success-200' :
+                                                                                stockQuantity > 0 ? 'bg-warning-50 border-warning-200' :
+                                                                                    'bg-destructive-50 border-destructive-200'
                                                                                 }`}>
-                                                                                <span className={`text-sm font-medium ${stockQuantity > 10 ? 'text-green-700' :
-                                                                                    stockQuantity > 0 ? 'text-yellow-700' :
-                                                                                        'text-red-700'
+                                                                                <span className={`text-sm font-medium ${stockQuantity > 10 ? 'text-success-foreground' :
+                                                                                    stockQuantity > 0 ? 'text-warning-foreground' :
+                                                                                        'text-destructive-foreground'
                                                                                     }`}>
                                                                                     {stockQuantity}
                                                                                 </span>
@@ -1231,7 +1222,7 @@ export default function PatientDetailPage() {
                                                                                 rules={[{ required: true, message: "Nhập liều dùng" }]}
                                                                                 className="mb-0"
                                                                             >
-                                                                                <Input placeholder="Ví dụ: Sáng 1 viên, tối 1 viên" />
+                                                                                <Input className="!font-mono" placeholder="Ví dụ: Sáng 1 viên, tối 1 viên" />
                                                                             </Form.Item>
                                                                         </Col>
                                                                         <Col span={2} className="text-center">
@@ -1240,7 +1231,7 @@ export default function PatientDetailPage() {
                                                                                 danger
                                                                                 onClick={() => remove(field.name)}
                                                                                 icon={<DeleteOutlined />}
-                                                                                className="text-red-500 hover:text-red-700"
+                                                                                aria-label="Xóa thuốc khỏi toa"
                                                                             />
                                                                         </Col>
                                                                     </Row>
@@ -1255,7 +1246,6 @@ export default function PatientDetailPage() {
                                                         onClick={() => add()}
                                                         block
                                                         icon={<PlusOutlined />}
-                                                        className="h-10"
                                                     >
                                                         Thêm thuốc
                                                     </Button>
@@ -1265,7 +1255,7 @@ export default function PatientDetailPage() {
                                                         message={
                                                             <div className="flex justify-between items-center">
                                                                 <span className="font-semibold text-base">Tổng tiền toa thuốc:</span>
-                                                                <span className="text-xl font-bold text-blue-600">
+                                                                <span className="text-xl font-bold text-primary">
                                                                     {totalAmount.toLocaleString('vi-VN')} đ
                                                                 </span>
                                                             </div>
@@ -1297,7 +1287,6 @@ export default function PatientDetailPage() {
                             type="primary"
                             htmlType="submit"
                             loading={savingRecord}
-                            className="bg-green-600"
                         >
                             {editingRecord ? "Cập nhật" : "Tạo mới"}
                         </Button>
@@ -1307,7 +1296,7 @@ export default function PatientDetailPage() {
 
             {/* Modal thông báo tạo hóa đơn thành công */}
             <Modal
-                title="✅ Tạo hóa đơn thành công"
+                title="Tạo hóa đơn thành công"
                 open={invoiceSuccessModalVisible}
                 onCancel={() => {
                     setInvoiceSuccessModalVisible(false);

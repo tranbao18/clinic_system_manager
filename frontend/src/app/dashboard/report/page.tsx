@@ -4,15 +4,10 @@ import { useEffect, useMemo, useState } from "react";
 import ReportCard from "@/components/layout/ReportCard";
 import {
     DollarOutlined,
-    TeamOutlined,
+    LineChartOutlined,
     MedicineBoxOutlined,
 } from "@ant-design/icons";
-import {
-    LineChart,
-    PieChart,
-    pieArcLabelClasses,
-} from "@mui/x-charts";
-import { Box } from "@mui/material";
+import ReportCharts from "@/components/ReportCharts";
 import { Spin, Select, Button, InputNumber, Modal } from "antd";
 import { getAuthHeaderClient, handleAuthRedirect } from "@/lib/authHeaderClient";
 
@@ -228,13 +223,11 @@ export default function ReportsPage() {
                 currency: "VND",
             }).format(totalValue || 0),
             icon: <DollarOutlined />,
-            color: "#52c41a",
         },
         {
             title: "Tổng số lượng tồn kho",
             value: `${(totalQuantity || 0).toLocaleString()} đơn vị`,
             icon: <MedicineBoxOutlined />,
-            color: "#faad14",
         },
         {
             title: "Tổng lợi nhuận năm",
@@ -249,14 +242,13 @@ export default function ReportsPage() {
                     currency: "VND",
                 }).format(totalProfit);
             })(),
-            icon: <TeamOutlined />,
-            color: "#1890ff",
+            icon: <LineChartOutlined />,
         },
     ];
 
     return (
         <div className="p-6">
-            <h1 className="text-2xl font-bold mb-6">Báo cáo tổng quan</h1>
+            <h1 className="text-headline mb-6">Báo cáo tổng quan</h1>
 
             {loading ? (
                 <div className="flex justify-center items-center py-20">
@@ -315,72 +307,23 @@ export default function ReportsPage() {
                     </div>
 
                     {/* Cards */}
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
                         {reportData.map((item, index) => (
                             <ReportCard
                                 key={index}
                                 title={item.title}
                                 value={item.value}
                                 icon={item.icon}
-                                color={item.color}
                             />
                         ))}
                     </div>
 
-                    {/* Biểu đồ */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
-                        {/* Line Chart - Thu Chi */}
-                        <Box className="bg-white p-6 shadow rounded-lg">
-                            <h2 className="text-lg font-semibold mb-4">
-                                Thu - chi theo tháng ({new Date().getFullYear()})
-                            </h2>
-                            <LineChart
-                                width={500}
-                                height={300}
-                                series={[
-                                    {
-                                        data: incomeSeries,
-                                        label: "Thu nhập",
-                                        yAxisId: "leftAxisId",
-                                    },
-                                    {
-                                        data: expenseSeries,
-                                        label: "Chi phí",
-                                        yAxisId: "rightAxisId",
-                                    },
-                                ]}
-                                xAxis={[{ scaleType: "point", data: xLabels }]}
-                                yAxis={[
-                                    { id: "leftAxisId", width: 50 },
-                                    { id: "rightAxisId", position: "right" },
-                                ]}
-                            />
-                        </Box>
-
-                        {/* Pie Chart - Tồn kho */}
-                        <Box className="bg-white p-6 shadow rounded-lg">
-                            <h2 className="text-lg font-semibold mb-4">
-                                Cơ cấu tồn kho dược phẩm
-                            </h2>
-                            <PieChart
-                                series={[
-                                    {
-                                        data: stockData,
-                                        arcLabel: undefined,
-                                        arcLabelMinAngle: 15,
-                                        arcLabelRadius: "60%",
-                                    },
-                                ]}
-                                width={400}
-                                height={300}
-                                sx={{
-                                    [`& .${pieArcLabelClasses.root}`]: {
-                                        fontWeight: "bold",
-                                    },
-                                }}
-                            />
-                        </Box>
-                    </div>
+                    <ReportCharts
+                        xLabels={xLabels}
+                        incomeSeries={incomeSeries}
+                        expenseSeries={expenseSeries}
+                        stockData={stockData}
+                    />
                 </>
             )}
         </div>

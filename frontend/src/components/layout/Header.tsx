@@ -65,28 +65,26 @@ export default function Header() {
   if (loading) return null;
 
   return (
-    <AntHeader className="bg-white flex justify-between items-center px-4 shadow">
-      <div className="flex items-center gap-4"></div>
-
+    <AntHeader className="sticky top-0 z-10 flex items-center justify-end border-b">
       <div className="flex items-center gap-4">
         <NotificationBell />
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <div className="flex items-center gap-2 cursor-pointer">
-              <Avatar
-                size={36}
-                className="bg-gray-500"
-                icon={<UserOutlined />}
-              />
-              <span>{user?.username || "User"}</span>
-            </div>
+            <button
+              type="button"
+              aria-label="Menu tài khoản"
+              className="flex min-h-[44px] items-center gap-2 rounded-lg px-2 leading-normal hover:bg-primary-50"
+            >
+              <Avatar size={36} className="!bg-primary" icon={<UserOutlined />} />
+              <span className="font-semibold">{user?.username || "Tài khoản"}</span>
+            </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent>
             <DropdownMenuItem onClick={() => router.push("/dashboard/profile")}>
-              Profile
+              Hồ sơ cá nhân
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={handleLogout}>Logout</DropdownMenuItem>
+            <DropdownMenuItem onClick={handleLogout}>Đăng xuất</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>

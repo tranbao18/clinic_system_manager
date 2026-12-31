@@ -177,8 +177,6 @@ const AuthService = {
         data = { error: text || "Lỗi không xác định" };
       }
 
-      console.log("Reset password API response:", { status: res.status, data });
-
       if (!res.ok) {
         const errorMsg = data.error || data.message || `Reset mật khẩu thất bại (${res.status})`;
         console.error("Reset password API error:", errorMsg, data);

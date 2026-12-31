@@ -8,18 +8,21 @@ interface ReportCardProps {
     title: string;
     value: string | number;
     icon?: ReactNode;
-    color?: string;
 }
 
-export default function ReportCard({ title, value, icon, color }: ReportCardProps) {
+export default function ReportCard({ title, value, icon }: ReportCardProps) {
     return (
-        <Card className="shadow-md rounded-lg" style={{ borderLeft: `5px solid ${color || "#1677ff"}` }}>
-            <div className="flex items-center justify-between">
-                <div>
-                    <p className="text-gray-500 text-sm">{title}</p>
-                    <h2 className="text-xl font-bold">{value}</h2>
+        <Card>
+            <div className="flex items-center justify-between gap-4">
+                <div className="min-w-0">
+                    <p className="text-sm text-muted-foreground">{title}</p>
+                    <p className="font-heading text-2xl font-bold">{value}</p>
                 </div>
-                {icon && <div className="text-2xl">{icon}</div>}
+                {icon && (
+                    <div aria-hidden className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-primary-50 text-2xl text-primary">
+                        {icon}
+                    </div>
+                )}
             </div>
         </Card>
     );

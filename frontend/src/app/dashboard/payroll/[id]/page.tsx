@@ -1,5 +1,6 @@
 "use client";
 
+import StatusTag from "@/components/StatusTag";
 import { useState, useEffect } from "react";
 import {
   Form,
@@ -13,11 +14,11 @@ import {
   Spin,
   Descriptions,
   Switch,
-  Tag,
 } from "antd";
 import dayjs, { Dayjs } from "dayjs";
 import { useParams, useRouter } from "next/navigation";
 import PayrollService, { Payroll, UpdatePayrollData } from "@/lib/services/payrollService";
+import { descriptionColumns } from "@/lib/theme";
 
 const { Content } = Layout;
 
@@ -173,10 +174,10 @@ export default function PayrollDetailPage() {
 
   return (
     <Layout style={{ minHeight: "100vh" }}>
-      <Content className="m-4 p-4 bg-white rounded shadow">
-        <div className="flex justify-between items-center mb-6">
-          <h2 className="text-3xl font-bold">Chi tiết Bảng lương</h2>
-          <div className="flex gap-2">
+      <Content className="p-6">
+        <div className="flex flex-wrap gap-3 justify-between items-center mb-6">
+          <h1 className="text-headline">Chi tiết Bảng lương</h1>
+          <div className="flex flex-wrap gap-2">
             <Button onClick={() => router.push("/dashboard/payroll")}>
               Quay lại
             </Button>
@@ -191,7 +192,7 @@ export default function PayrollDetailPage() {
         </div>
 
         <Card title="Thông tin nhân viên" className="mb-6">
-          <Descriptions bordered column={2} size="middle">
+          <Descriptions bordered column={descriptionColumns} size="middle">
             <Descriptions.Item label="Tên nhân viên">
               {getEmployeeName()}
             </Descriptions.Item>
@@ -203,7 +204,7 @@ export default function PayrollDetailPage() {
 
         <Card title="Thông tin lương">
           <div style={{ display: !editMode ? "block" : "none" }}>
-            <Descriptions bordered column={2} size="middle">
+            <Descriptions bordered column={descriptionColumns} size="middle">
               <Descriptions.Item label="Lương cơ bản">
                 <strong>{formatCurrency(payroll.basic_salary)} đ</strong>
               </Descriptions.Item>
@@ -214,7 +215,7 @@ export default function PayrollDetailPage() {
                 {formatCurrency(payroll.deductions || 0)} đ
               </Descriptions.Item>
               <Descriptions.Item label="Lương thực nhận">
-                <strong style={{ color: "#2563eb", fontSize: "18px" }}>
+                <strong className="text-lg text-primary">
                   {formatCurrency(payroll.net_salary)} đ
                 </strong>
               </Descriptions.Item>
@@ -223,9 +224,9 @@ export default function PayrollDetailPage() {
               </Descriptions.Item>
               <Descriptions.Item label="Trạng thái email">
                 {payroll.emailSent ? (
-                  <Tag color="green">Đã gửi email</Tag>
+                  <StatusTag color="green">Đã gửi email</StatusTag>
                 ) : (
-                  <Tag color="default">Chưa gửi email</Tag>
+                  <StatusTag color="default">Chưa gửi email</StatusTag>
                 )}
               </Descriptions.Item>
             </Descriptions>

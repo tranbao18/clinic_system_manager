@@ -1,5 +1,6 @@
 "use client";
 
+import StatusTag from "@/components/StatusTag";
 import { useEffect, useMemo, useState } from "react";
 import {
     Table,
@@ -9,7 +10,6 @@ import {
     Spin,
     Input,
     Space,
-    Tag,
     Typography,
 } from "antd";
 import type { ColumnsType } from "antd/es/table";
@@ -130,7 +130,7 @@ export default function DisabledInvoicesPage() {
             title: "Mã hóa đơn",
             dataIndex: "_id",
             key: "_id",
-            render: (id: string) => <Text copyable={{ text: id }}>{id.slice(-8)}</Text>,
+            render: (id: string) => <Text className="!font-mono" copyable={{ text: id }}>{id.slice(-8)}</Text>,
         },
         {
             title: "Bệnh nhân",
@@ -160,7 +160,7 @@ export default function DisabledInvoicesPage() {
             title: "Trạng thái",
             key: "status",
             render: () => (
-                <Tag color="red">Đã xóa</Tag>
+                <StatusTag>Đã xóa</StatusTag>
             ),
         },
         {
@@ -207,7 +207,7 @@ export default function DisabledInvoicesPage() {
                     >
                         Quay lại
                     </Button>
-                    <h1 className="text-2xl font-bold">Danh sách hóa đơn đã xóa</h1>
+                    <h1 className="text-headline">Danh sách hóa đơn đã xóa</h1>
 
                 </div>
             </div>

@@ -3,6 +3,7 @@
 
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
+import { CalendarDays, Check, Clock, Plus } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,15 +21,9 @@ import {
     DialogTitle,
     DialogDescription,
 } from "@/components/ui/dialog";
-import SchedulesService, { ShiftSchedule } from "@/lib/services/schedulesService";
+import SchedulesService, { ScheduleItem, ShiftSchedule } from "@/lib/services/schedulesService";
 import { getAppointments, Appointment, toIdString } from "@/lib/services/appointmentsService";
 import EmployeesService from "@/lib/services/employeesService";
-
-interface ScheduleItem {
-    date: string;
-    start: string;
-    end: string;
-}
 
 interface ScheduleDetail extends ScheduleItem {
     employee_id: string;
@@ -46,14 +41,6 @@ const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 const toMinutes = (time: string): number => {
     const [hours, minutes] = time.split(":").map(Number);
     return hours * 60 + minutes;
-};
-
-// Ca qua đêm (dữ liệu cũ, end <= start) được tính sang ngày hôm sau khi so trùng
-const shiftRange = (item: ScheduleItem): [number, number] => {
-    const start = toMinutes(item.start);
-    let end = toMinutes(item.end);
-    if (end <= start) end += 24 * 60;
-    return [start, end];
 };
 
 // Chuẩn hóa về [{ date, start, end }] và bỏ các key ngoài schema (vd: _id)
@@ -89,9 +76,6 @@ function normalizeShifts(raw: unknown): ScheduleItem[] {
     return [];
 }
 
-const isSameShift = (a: ScheduleItem, b: ScheduleItem) =>
-    a.date === b.date && a.start === b.start && a.end === b.end;
-
 function validateShiftTimes(start: string, end: string): string | null {
     if (!TIME_RE.test(start) || !TIME_RE.test(end)) {
         return "Giờ trực không hợp lệ (định dạng HH:mm)";
@@ -101,41 +85,6 @@ function validateShiftTimes(start: string, end: string): string | null {
     if (diff < 0) diff += 24 * 60; // ca qua đêm (vd 22:00 - 06:00), backend cũng chấp nhận
     if (diff < MIN_SHIFT_MINUTES) return "Thời gian trực phải tối thiểu 8 giờ";
     return null;
-}
-
-// Thêm ca mới (original = null) hoặc thay đúng ca đang sửa; một ngày có thể có nhiều ca miễn không trùng giờ
-function applyShiftChange(
-    list: ScheduleItem[],
-    original: ScheduleItem | null,
-    next: ScheduleItem
-): { items: ScheduleItem[]; error?: string } {
-    const items = normalizeShifts(list);
-    let index = -1;
-    if (original) {
-        index = items.findIndex((item) => isSameShift(item, original));
-        if (index < 0) {
-            return { items, error: "Ca trực cần sửa không còn tồn tại. Vui lòng tải lại trang." };
-        }
-    }
-    const [nextStart, nextEnd] = shiftRange(next);
-    const overlap = items.find((item, idx) => {
-        if (idx === index || item.date !== next.date) return false;
-        const [start, end] = shiftRange(item);
-        return start < nextEnd && nextStart < end;
-    });
-    if (overlap) {
-        return { items, error: `Ca trực bị trùng giờ với ca ${overlap.start} - ${overlap.end} trong cùng ngày` };
-    }
-    if (index >= 0) items[index] = next;
-    else items.push(next);
-    return { items };
-}
-
-function removeShift(list: ScheduleItem[], target: ScheduleItem): ScheduleItem[] {
-    const items = normalizeShifts(list);
-    const index = items.findIndex((item) => isSameShift(item, target));
-    if (index >= 0) items.splice(index, 1);
-    return items;
 }
 
 function formatDateDisplay(dateStr: string): string {
@@ -200,6 +149,7 @@ export default function SchedulesPage() {
     const [employees, setEmployees] = useState<Array<{ _id: string; fullname: string; position: string }>>([]);
     const [role, setRole] = useState<string>("");
     const [loading, setLoading] = useState(true);
+    const [loadError, setLoadError] = useState("");
 
     const [openDetailDialog, setOpenDetailDialog] = useState(false);
     const [openFormDialog, setOpenFormDialog] = useState(false);
@@ -237,18 +187,19 @@ export default function SchedulesPage() {
         fetchRole();
     }, []);
 
+    const fetchSchedules = async () => {
+        try {
+            setSchedules(await SchedulesService.getAll());
+            setLoadError("");
+        } catch (err) {
+            console.error("Error fetching schedules:", err);
+            setLoadError(err instanceof Error ? err.message : "Không thể tải lịch trực");
+        } finally {
+            setLoading(false);
+        }
+    };
+
     useEffect(() => {
-        const fetchSchedules = async () => {
-            try {
-                setLoading(true);
-                const data = await SchedulesService.getAll();
-                setSchedules(Array.isArray(data) ? data : [data]);
-            } catch (err) {
-                console.error("Error fetching schedules:", err);
-            } finally {
-                setLoading(false);
-            }
-        };
         fetchSchedules();
     }, []);
 
@@ -404,32 +355,13 @@ export default function SchedulesPage() {
                 end: formEnd,
             };
 
-            const existingSchedule = schedules.find(s => toIdString(s.employee_id) === formEmployeeId);
             // Sửa đúng ca đã chọn (theo ngày + giờ bắt đầu + giờ kết thúc), không ghi đè theo ngày
-            const originalShift = editingScheduleDetail && editingScheduleDetail.employee_id === formEmployeeId
+            const original = editingScheduleDetail && editingScheduleDetail.employee_id === formEmployeeId
                 ? { date: editingScheduleDetail.date, start: editingScheduleDetail.start, end: editingScheduleDetail.end }
-                : null;
-            const { items: newSchedule, error: shiftError } = applyShiftChange(
-                normalizeShifts(existingSchedule?.shift_schedule),
-                originalShift,
-                scheduleItem
-            );
-            if (shiftError) {
-                showNotification("warning", shiftError);
-                return;
-            }
+                : undefined;
+            await SchedulesService.changeShift(formEmployeeId, { original, shift: scheduleItem });
 
-            if (editingScheduleDetail) {
-                await SchedulesService.update(formEmployeeId, newSchedule);
-            } else {
-                await SchedulesService.create({
-                    employee_id: formEmployeeId,
-                    shift_schedule: newSchedule,
-                });
-            }
-
-            const data = await SchedulesService.getAll();
-            setSchedules(Array.isArray(data) ? data : [data]);
+            await fetchSchedules();
             setOpenFormDialog(false);
             setOpenDatePicker(false);
             showNotification("success", "Lưu lịch trực thành công!");
@@ -444,24 +376,10 @@ export default function SchedulesPage() {
         if (!editingScheduleDetail) return;
 
         try {
-            const existingSchedule = schedules.find(s => toIdString(s.employee_id) === editingScheduleDetail.employee_id);
+            const { employee_id, date, start, end } = editingScheduleDetail;
+            await SchedulesService.changeShift(employee_id, { original: { date, start, end } });
 
-            if (existingSchedule) {
-                const newSchedule = removeShift(normalizeShifts(existingSchedule.shift_schedule), {
-                    date: editingScheduleDetail.date,
-                    start: editingScheduleDetail.start,
-                    end: editingScheduleDetail.end,
-                });
-
-                if (newSchedule.length === 0) {
-                    await SchedulesService.delete(editingScheduleDetail.employee_id);
-                } else {
-                    await SchedulesService.update(editingScheduleDetail.employee_id, newSchedule);
-                }
-            }
-
-            const data = await SchedulesService.getAll();
-            setSchedules(Array.isArray(data) ? data : [data]);
+            await fetchSchedules();
             setOpenDeleteDialog(false);
             showNotification("success", "Xóa lịch trực thành công!");
         } catch (err: unknown) {
@@ -492,20 +410,32 @@ export default function SchedulesPage() {
         );
     }
 
+    if (loadError) {
+        return (
+            <div className="p-6">
+                <h1 className="text-headline mb-4">{isAdmin ? "Quản lý lịch trực" : "Lịch trực của bạn"}</h1>
+                <Card role="alert" className="flex flex-col items-start gap-3 p-6">
+                    <p>Không tải được lịch trực: {loadError}</p>
+                    <Button onClick={fetchSchedules}>Thử lại</Button>
+                </Card>
+            </div>
+        );
+    }
+
     return (
         <div className="p-6">
-            <div className="flex items-center justify-between mb-4">
-                <h1 className="text-xl font-bold">
-                    {isAdmin ? "📅 Quản lý lịch trực" : "📅 Lịch trực của bạn"}
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <h1 className="text-headline">
+                    {isAdmin ? "Quản lý lịch trực" : "Lịch trực của bạn"}
                 </h1>
                 {isAdmin && (
-                    <Button onClick={handleCreate}>+ Thêm lịch trực</Button>
+                    <Button onClick={handleCreate}><Plus /> Thêm lịch trực</Button>
                 )}
             </div>
 
             {/* Calendar View */}
             <Card>
-                <CardHeader className="flex items-center justify-between">
+                <CardHeader className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
                         <button
                             onClick={() => {
@@ -520,7 +450,7 @@ export default function SchedulesPage() {
                                     return newMonth;
                                 });
                             }}
-                            className="px-3 py-1 border rounded hover:bg-muted"
+                            aria-label="Tháng trước" className="flex size-11 items-center justify-center rounded-lg border-[1.5px] border-primary bg-white text-primary hover:bg-primary-50"
                         >
                             ←
                         </button>
@@ -540,17 +470,17 @@ export default function SchedulesPage() {
                                     return newMonth;
                                 });
                             }}
-                            className="px-3 py-1 border rounded hover:bg-muted"
+                            aria-label="Tháng sau" className="flex size-11 items-center justify-center rounded-lg border-[1.5px] border-primary bg-white text-primary hover:bg-primary-50"
                         >
                             →
                         </button>
                     </div>
-                    <div className="flex gap-2">
+                    <div className="flex flex-wrap gap-2">
                         <Select
                             value={currentMonth.toString()}
                             onValueChange={(v) => setCurrentMonth(parseInt(v))}
                         >
-                            <SelectTrigger className="w-[120px]">
+                            <SelectTrigger aria-label="Tháng" className="w-[140px]">
                                 <SelectValue placeholder="Chọn tháng" />
                             </SelectTrigger>
                             <SelectContent>
@@ -565,7 +495,7 @@ export default function SchedulesPage() {
                             value={currentYear.toString()}
                             onValueChange={(v) => setCurrentYear(parseInt(v))}
                         >
-                            <SelectTrigger className="w-[100px]">
+                            <SelectTrigger aria-label="Năm" className="w-[110px]">
                                 <SelectValue placeholder="Chọn năm" />
                             </SelectTrigger>
                             <SelectContent>
@@ -578,20 +508,20 @@ export default function SchedulesPage() {
                         </Select>
                     </div>
                 </CardHeader>
-                <CardContent>
-                    <div className="grid grid-cols-7 gap-2 text-center font-semibold">
+                <CardContent className="overflow-x-auto">
+                    <div className="grid min-w-[640px] grid-cols-7 gap-2 text-center text-sm font-semibold text-muted-foreground">
                         {weekdays.map((day) => (
                             <div key={day}>{day}</div>
                         ))}
                     </div>
-                    <div className="grid grid-cols-7 gap-2 mt-2">
+                    <div className="grid min-w-[640px] grid-cols-7 gap-2 mt-2">
                         {weeks.map((week, wi) =>
                             week.map((date, di) => {
                                 if (!date)
                                     return (
                                         <div
                                             key={wi + "-" + di}
-                                            className="p-4 border rounded bg-muted"
+                                            className="p-4 border rounded-lg bg-muted"
                                         ></div>
                                     );
 
@@ -601,11 +531,21 @@ export default function SchedulesPage() {
                                     <div
                                         key={wi + "-" + di}
                                         onClick={() => daySchedules.length > 0 && handleClickDate(date)}
+                                        {...(daySchedules.length > 0 && {
+                                            role: "button",
+                                            tabIndex: 0,
+                                            onKeyDown: (e: React.KeyboardEvent) => {
+                                                if (e.key === "Enter" || e.key === " ") {
+                                                    e.preventDefault();
+                                                    handleClickDate(date);
+                                                }
+                                            },
+                                        })}
                                         className={cn(
-                                            "p-2 border rounded text-sm min-h-[80px] text-left transition",
-                                            daySchedules.length > 0 && "cursor-pointer hover:bg-blue-50",
+                                            "min-w-0 p-2 border rounded-lg text-sm min-h-[96px] text-left transition-colors",
+                                            daySchedules.length > 0 && "cursor-pointer hover:bg-primary-50",
                                             formatDateInput(date) === formatDateInput(today) &&
-                                            "bg-blue-100 font-bold"
+                                            "bg-primary-100 font-bold"
                                         )}
                                     >
                                         <div className="font-medium">{date.getDate()}</div>
@@ -629,11 +569,17 @@ export default function SchedulesPage() {
                                                         <div
                                                             key={i}
                                                             className={cn(
-                                                                "p-1 rounded text-xs truncate",
-                                                                hasCompletedAppointment ? "bg-gray-200 text-gray-700" : "bg-green-100 text-green-700"
+                                                                "flex items-center gap-1 rounded border px-1.5 py-1 text-xs font-normal",
+                                                                hasCompletedAppointment ? "bg-success-50 text-success-foreground border-success-200" : "bg-primary-50 text-primary-700 border-primary-200"
                                                             )}
                                                         >
-                                                            {s.employee_name} ({formatTimeDisplay(s.start)} - {formatTimeDisplay(s.end)}){hasCompletedAppointment ? " — Đã khám" : ""}
+                                                            {hasCompletedAppointment ? <Check className="size-3 shrink-0" aria-hidden /> : <Clock className="size-3 shrink-0" aria-hidden />}
+                                                            <span
+                                                                className="truncate"
+                                                                title={`${s.employee_name} (${formatTimeDisplay(s.start)} - ${formatTimeDisplay(s.end)})`}
+                                                            >
+                                                                {s.employee_name} ({formatTimeDisplay(s.start)} - {formatTimeDisplay(s.end)}){hasCompletedAppointment ? ", đã khám" : ""}
+                                                            </span>
                                                         </div>
                                                     );
                                                 })
@@ -671,9 +617,8 @@ export default function SchedulesPage() {
                             {isAdmin && (
                                 <div className="flex gap-2 mt-3">
                                     <Button
-                                        variant="destructive"
+                                        variant="outline"
                                         size="sm"
-                                        className="bg-yellow-500 text-white hover:bg-yellow-600"
                                         onClick={() => handleEdit(schedule)}
                                     >
                                         Chỉnh sửa
@@ -681,7 +626,6 @@ export default function SchedulesPage() {
                                     <Button
                                         variant="destructive"
                                         size="sm"
-                                        className="bg-red-500 text-white hover:bg-red-600"
                                         onClick={() => handleDelete(schedule)}
                                     >
                                         Xóa
@@ -708,7 +652,7 @@ export default function SchedulesPage() {
                     </DialogHeader>
                     <div className="space-y-4">
                         <div>
-                            <label className="text-sm font-medium mb-2 block">
+                            <label htmlFor="shift-1" className="text-sm font-medium mb-2 block">
                                 Chọn nhân viên
                             </label>
                             <Select
@@ -716,7 +660,7 @@ export default function SchedulesPage() {
                                 onValueChange={setFormEmployeeId}
                                 disabled={!!editingScheduleDetail}
                             >
-                                <SelectTrigger>
+                                <SelectTrigger id="shift-1" className="w-full">
                                     <SelectValue placeholder="Chọn nhân viên" />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -729,11 +673,11 @@ export default function SchedulesPage() {
                             </Select>
                         </div>
                         <div className="relative date-picker-container">
-                            <label className="text-sm font-medium mb-2 block">
+                            <label htmlFor="shift-2" className="text-sm font-medium mb-2 block">
                                 Ngày trực
                             </label>
                             <div className="relative">
-                                <Input
+                                <Input id="shift-2"
                                     type="text"
                                     placeholder="Chọn ngày (dd/mm/yyyy)"
                                     value={formDateDisplay}
@@ -745,15 +689,16 @@ export default function SchedulesPage() {
                                     type="button"
                                     variant="outline"
                                     size="sm"
-                                    className="absolute right-1 top-1/2 -translate-y-1/2 h-7 px-2"
+                                    aria-label="Mở lịch chọn ngày"
+                                    className="absolute right-1 top-1/2 -translate-y-1/2 border-0 px-2"
                                     onClick={() => setOpenDatePicker(true)}
                                 >
-                                    📅
+                                    <CalendarDays />
                                 </Button>
                             </div>
                             {formDate && (
-                                <p className="text-xs text-green-600 mt-1">
-                                    ✓ Ngày đã chọn: {formatDateDisplay(formDate)}
+                                <p className="text-xs text-success-foreground mt-1">
+                                    Ngày đã chọn: {formatDateDisplay(formDate)}
                                 </p>
                             )}
 
@@ -773,7 +718,7 @@ export default function SchedulesPage() {
                                                 setDatePickerMonth(newMonth);
                                                 setDatePickerYear(newYear);
                                             }}
-                                            className="px-2 py-1 hover:bg-gray-100 rounded"
+                                            aria-label="Tháng trước" className="flex size-11 items-center justify-center rounded-lg text-primary hover:bg-primary-50"
                                         >
                                             ←
                                         </button>
@@ -792,7 +737,7 @@ export default function SchedulesPage() {
                                                 setDatePickerMonth(newMonth);
                                                 setDatePickerYear(newYear);
                                             }}
-                                            className="px-2 py-1 hover:bg-gray-100 rounded"
+                                            aria-label="Tháng sau" className="flex size-11 items-center justify-center rounded-lg text-primary hover:bg-primary-50"
                                         >
                                             →
                                         </button>
@@ -820,9 +765,9 @@ export default function SchedulesPage() {
                                                     type="button"
                                                     onClick={() => handleDateSelect(date)}
                                                     className={cn(
-                                                        "p-2 text-sm rounded hover:bg-blue-100 transition",
-                                                        isSelected && "bg-blue-500 text-white hover:bg-blue-600",
-                                                        isToday && !isSelected && "bg-blue-100 font-bold",
+                                                        "p-2 text-sm rounded hover:bg-primary-100 transition",
+                                                        isSelected && "bg-primary text-white hover:bg-primary-700",
+                                                        isToday && !isSelected && "bg-primary-100 font-bold",
                                                         !date && "opacity-30"
                                                     )}
                                                 >
@@ -854,26 +799,26 @@ export default function SchedulesPage() {
                             )}
                         </div>
                         <div>
-                            <label className="text-sm font-medium mb-2 block">
+                            <label htmlFor="shift-3" className="text-sm font-medium mb-2 block">
                                 Thời gian bắt đầu
                             </label>
-                            <Input
+                            <Input id="shift-3"
                                 type="time"
                                 value={formStart}
                                 onChange={(e) => setFormStart(e.target.value)}
                             />
                         </div>
                         <div>
-                            <label className="text-sm font-medium mb-2 block">
+                            <label htmlFor="shift-4" className="text-sm font-medium mb-2 block">
                                 Thời gian kết thúc
                             </label>
-                            <Input
+                            <Input id="shift-4"
                                 type="time"
                                 value={formEnd}
                                 onChange={(e) => setFormEnd(e.target.value)}
                             />
                             {formStart && formEnd && validateShiftTimes(formStart, formEnd) && (
-                                <p className="text-sm text-red-500 mt-1">
+                                <p className="text-sm text-destructive mt-1">
                                     {validateShiftTimes(formStart, formEnd)}
                                 </p>
                             )}
@@ -885,7 +830,7 @@ export default function SchedulesPage() {
                             }}>
                                 Hủy
                             </Button>
-                            <Button className="bg-green-500 text-white hover:bg-green-600" onClick={handleSave}>Lưu</Button>
+                            <Button onClick={handleSave}>Lưu</Button>
                         </div>
                     </div>
                 </DialogContent>
@@ -912,7 +857,7 @@ export default function SchedulesPage() {
                         <Button variant="outline" onClick={() => setOpenDeleteDialog(false)}>
                             Hủy
                         </Button>
-                        <Button variant="destructive" className="bg-red-500 text-white hover:bg-red-600" onClick={handleConfirmDelete}>
+                        <Button variant="destructive" onClick={handleConfirmDelete}>
                             Xóa
                         </Button>
                     </div>
@@ -924,9 +869,9 @@ export default function SchedulesPage() {
                 <DialogContent className="max-w-sm">
                     <DialogHeader>
                         <DialogTitle className={cn(
-                            notificationMessage?.type === "success" && "text-green-600",
-                            notificationMessage?.type === "error" && "text-red-600",
-                            notificationMessage?.type === "warning" && "text-yellow-600"
+                            notificationMessage?.type === "success" && "text-success-foreground",
+                            notificationMessage?.type === "error" && "text-destructive",
+                            notificationMessage?.type === "warning" && "text-warning-foreground"
                         )}>
                             {notificationMessage?.type === "success" && "Thành công"}
                             {notificationMessage?.type === "error" && "Lỗi"}

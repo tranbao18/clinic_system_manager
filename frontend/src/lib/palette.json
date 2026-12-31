@@ -1,0 +1,27 @@
+{
+  "primary": {
+    "DEFAULT": "#0077B6",
+    "foreground": "#FFFFFF",
+    "50": "#F0F7FF",
+    "100": "#E0EFFF",
+    "200": "#90E0EF",
+    "300": "#48CAE4",
+    "600": "#0077B6",
+    "700": "#006399",
+    "800": "#005280"
+  },
+  "background": "#FAFCFF",
+  "surface": "#FFFFFF",
+  "foreground": "#0F172A",
+  "muted": "#F8FAFC",
+  "mutedForeground": "#475569",
+  "border": "#E2E8F0",
+  "inputBorder": "#CBD5E1",
+  "disabled": "#94A3B8",
+  "success": "#059669",
+  "successText": "#047857",
+  "warning": "#D97706",
+  "warningText": "#B45309",
+  "error": "#DC2626",
+  "errorText": "#B91C1C"
+}

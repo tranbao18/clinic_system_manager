@@ -1,5 +1,7 @@
 "use client";
 
+import StatusTag from "@/components/StatusTag";
+import UnmatchedPayments from "@/components/UnmatchedPayments";
 import { useEffect, useMemo, useState } from "react";
 import {
     Table,
@@ -10,7 +12,6 @@ import {
     Input,
     Select,
     Space,
-    Tag,
     Typography,
 } from "antd";
 import type { ColumnsType } from "antd/es/table";
@@ -28,9 +29,9 @@ const getStatusColor = (status: string) => {
         case "Paid":
             return "green";
         case "Partial":
-            return "orange";
+            return "blue";
         case "Unpaid":
-            return "red";
+            return "orange";
         default:
             return "default";
     }
@@ -142,7 +143,7 @@ export default function InvoicesPage() {
             title: "Mã hóa đơn",
             dataIndex: "_id",
             key: "_id",
-            render: (id: string) => <Text copyable={{ text: id }}>{id.slice(-8)}</Text>,
+            render: (id: string) => <Text className="!font-mono" copyable={{ text: id }}>{id.slice(-8)}</Text>,
         },
         {
             title: "Bệnh nhân",
@@ -176,7 +177,7 @@ export default function InvoicesPage() {
             dataIndex: "status",
             key: "status",
             render: (status: string) => (
-                <Tag color={getStatusColor(status)}>{getStatusText(status)}</Tag>
+                <StatusTag color={getStatusColor(status)}>{getStatusText(status)}</StatusTag>
             ),
             filters: [
                 { text: "Đã thanh toán", value: "Paid" },
@@ -226,7 +227,7 @@ export default function InvoicesPage() {
     return (
         <div style={{ padding: "24px" }}>
             <div style={{ marginBottom: "16px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <Typography.Title level={2}>Quản lý Hóa đơn</Typography.Title>
+                <h1 className="text-headline">Quản lý Hóa đơn</h1>
                 {role === "admin" && (
                     <Button
                         icon={<DeleteOutlined />}
@@ -237,8 +238,10 @@ export default function InvoicesPage() {
                 )}
             </div>
 
+            {(role === "admin" || role === "accountant") && <UnmatchedPayments onAttached={fetchInvoices} />}
+
             <Space style={{ marginBottom: "16px", width: "100%" }} direction="vertical" size="middle">
-                <Space>
+                <Space wrap>
                     <Search
                         placeholder="Tìm kiếm theo tên bệnh nhân, mã hóa đơn..."
                         allowClear
@@ -248,6 +251,7 @@ export default function InvoicesPage() {
                     />
                     <Select
                         placeholder="Lọc theo trạng thái"
+                        aria-label="Lọc theo trạng thái"
                         allowClear
                         style={{ width: 200 }}
                         onChange={(value) => setStatusFilter(value ?? null)}

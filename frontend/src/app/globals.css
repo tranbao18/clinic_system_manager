@@ -1,83 +1,88 @@
-
-@custom-variant dark (&:is(.dark *));
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-body {
-  /* @apply bg-white text-gray-900; */
-}
-
 :root {
-
-  --sidebar: hsl(0 0% 98%);
-
-  --sidebar-foreground: hsl(240 5.3% 26.1%);
-
-  --sidebar-primary: hsl(240 5.9% 10%);
-
-  --sidebar-primary-foreground: hsl(0 0% 98%);
-
-  --sidebar-accent: hsl(240 4.8% 95.9%);
-
-  --sidebar-accent-foreground: hsl(240 5.9% 10%);
-
-  --sidebar-border: hsl(220 13% 91%);
-
-  --sidebar-ring: hsl(217.2 91.2% 59.8%);
-
-  --background: 0 0% 100%;
-  --foreground: 222.2 84% 4.9%;
-
-  --border: 214.3 31.8% 91.4%;
-  --input: 214.3 31.8% 91.4%;
-  --ring: 215 20.2% 65.1%;
-}
-
-.dark {
-
-  --sidebar: hsl(240 5.9% 10%);
-
-  --sidebar-foreground: hsl(240 4.8% 95.9%);
-
-  --sidebar-primary: hsl(224.3 76.3% 48%);
-
-  --sidebar-primary-foreground: hsl(0 0% 100%);
-
-  --sidebar-accent: hsl(240 3.7% 15.9%);
-
-  --sidebar-accent-foreground: hsl(240 4.8% 95.9%);
-
-  --sidebar-border: hsl(240 3.7% 15.9%);
-
-  --sidebar-ring: hsl(217.2 91.2% 59.8%);
-}
-
-@theme inline {
-
-  --color-sidebar: var(--sidebar);
-
-  --color-sidebar-foreground: var(--sidebar-foreground);
-
-  --color-sidebar-primary: var(--sidebar-primary);
-
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-
-  --color-sidebar-accent: var(--sidebar-accent);
-
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-
-  --color-sidebar-border: var(--sidebar-border);
-
-  --color-sidebar-ring: var(--sidebar-ring);
+  --focus-ring: 0 0 0 2px theme("colors.background"), 0 0 0 4px theme("colors.primary.DEFAULT");
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
   }
+
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground font-sans text-base;
+    line-height: 1.6;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-heading;
+  }
+}
+
+/* Vòng focus rõ cho bàn phím, áp cho cả nút thường lẫn nút antd */
+a:focus-visible,
+button:focus-visible,
+[role="button"]:focus-visible,
+[role="menuitem"]:focus-visible,
+.ant-btn.ant-btn:focus-visible {
+  outline: none;
+  border-radius: 8px;
+  box-shadow: var(--focus-ring);
+}
+
+.ant-typography:is(h1, h2, h3, h4),
+.ant-card .ant-card-head-title,
+.ant-modal .ant-modal-title {
+  font-family: var(--font-heading), sans-serif;
+}
+
+.ant-card.ant-card-bordered {
+  box-shadow: theme("boxShadow.sm");
+}
+
+.ant-tag {
+  padding-block: 2px;
+  font-weight: 700;
+}
+
+/* Bảng rộng hơn khung thì cuộn ngang trong bảng, không đẩy cả trang */
+.ant-descriptions .ant-descriptions-view,
+.ant-table-wrapper .ant-table-content {
+  overflow-x: auto;
+}
+
+/* Ô tìm kiếm/lọc có width cố định vẫn co lại trên màn hình hẹp */
+.ant-space,
+.ant-space-item,
+.ant-space-item > .ant-input-search,
+.ant-space-item > .ant-select {
+  max-width: 100%;
+}
+
+.ant-descriptions .ant-descriptions-item-content {
+  overflow-wrap: anywhere;
+}
+
+.ant-table-wrapper .ant-table-thead > tr > th {
+  white-space: nowrap;
+}
+
+.MuiChartsSurface-root text,
+.MuiChartsLegend-root,
+.MuiChartsTooltip-root * {
+  font-family: var(--font-body), sans-serif !important;
+}
+
+/* Tiêu đề thẻ có nhiều nút thì xuống dòng trên điện thoại */
+@media (max-width: 575px) {
+  .ant-card .ant-card-head-wrapper {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-block: 8px;
   }
 }
