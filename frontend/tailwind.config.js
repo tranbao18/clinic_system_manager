@@ -1,13 +1,13 @@
-const slate = require("tailwindcss/colors").slate;
-const palette = require("./src/lib/palette.json");
+import colors from "tailwindcss/colors";
+import palette from "./src/lib/palette.json";
 
 /** @type {import('tailwindcss').Config} */
-module.exports = {
+export default {
     content: ["./src/**/*.{js,ts,jsx,tsx}"],
     theme: {
         extend: {
             colors: {
-                gray: slate,
+                gray: colors.slate,
                 primary: palette.primary,
                 success: { DEFAULT: palette.success, foreground: palette.successText, 50: "#ECFDF5", 200: "#A7F3D0" },
                 warning: { DEFAULT: palette.warning, foreground: palette.warningText, 50: "#FFFBEB", 200: "#FDE68A" },
