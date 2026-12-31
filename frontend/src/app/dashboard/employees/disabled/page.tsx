@@ -1,5 +1,6 @@
 "use client";
 
+import StatusTag from "@/components/StatusTag";
 import { useEffect, useState } from "react";
 import {
     Table,
@@ -9,7 +10,6 @@ import {
     Spin,
     Input,
     Space,
-    Tag,
 } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { useRouter } from "next/navigation";
@@ -129,7 +129,8 @@ export default function DisabledEmployeesPage() {
                 message.success(`Đã xóa vĩnh viễn ${successCount} nhân viên`);
             }
             if (failCount > 0) {
-                message.error(`${failCount} nhân viên xóa thất bại`);
+                const failed = results.find((r): r is PromiseRejectedResult => r.status === "rejected");
+                message.error(`${failCount} nhân viên xóa thất bại. ${failed?.reason?.message ?? ""}`);
             }
             setSelectedRowKeys([]);
             fetchEmployees();
@@ -165,7 +166,7 @@ export default function DisabledEmployeesPage() {
             title: "Trạng thái",
             key: "status",
             render: () => (
-                <Tag color="red">Đã xóa</Tag>
+                <StatusTag>Đã xóa</StatusTag>
             ),
         },
         {
@@ -212,7 +213,7 @@ export default function DisabledEmployeesPage() {
                     >
                         Quay lại
                     </Button>
-                    <h1 className="text-2xl font-bold">Danh sách nhân viên đã xóa</h1>
+                    <h1 className="text-headline">Danh sách nhân viên đã xóa</h1>
 
                 </div>
             </div>

@@ -79,8 +79,7 @@ export default function AddPatientPage() {
   return (
     <div className="p-6 max-w-3xl mx-auto">
       <Card
-        title="🩺 Thêm bệnh nhân mới"
-        className="shadow-md rounded-2xl"
+        title="Thêm bệnh nhân mới"
         bordered={false}
       >
         <Form
@@ -105,7 +104,7 @@ export default function AddPatientPage() {
             <Input placeholder="VD: Phan Thanh Tùng" />
           </Form.Item>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
             <Form.Item
               label="Ngày sinh"
               name="dob"
@@ -139,7 +138,7 @@ export default function AddPatientPage() {
             <Input placeholder="VD: 12 Nguyễn Huệ, TP.HCM" />
           </Form.Item>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
             <Form.Item
               label="Số điện thoại"
               name="phone"
@@ -167,7 +166,7 @@ export default function AddPatientPage() {
             {(fields, { add, remove }) => (
               <>
                 <label className="block font-medium mb-2">
-                  🩹 Tiền sử bệnh
+                  Tiền sử bệnh
                 </label>
                 {fields.map(({ key, name, ...restField }) => (
                   <Space
@@ -207,9 +206,12 @@ export default function AddPatientPage() {
                     >
                       <Input placeholder="VD: Tăng huyết áp nhẹ" />
                     </Form.Item>
-                    <MinusCircleOutlined
+                    <Button
+                      type="text"
+                      danger
+                      aria-label="Xóa dòng tiền sử bệnh"
+                      icon={<MinusCircleOutlined />}
                       onClick={() => remove(name)}
-                      className="text-red-500 text-lg cursor-pointer"
                     />
                   </Space>
                 ))}

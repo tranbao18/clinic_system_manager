@@ -163,3 +163,30 @@ export async function createVNPayQR(data: CreateVNPayQRData): Promise<VNPayQRRes
     });
     return parseResponse<VNPayQRResponse>(res, "Không thể tạo QR code VNPay");
 }
+
+/** Khoản VNPay đã nhận tiền nhưng chưa ghi vào hóa đơn */
+export interface UnmatchedPayment {
+    _id: string;
+    vnp_transaction_no?: string;
+    invoice_id?: string;
+    amount: number;
+    paid_at: string;
+    reason: string;
+}
+
+export async function getUnmatchedPayments(): Promise<UnmatchedPayment[]> {
+    const res = await fetch("/api/payments/unmatched", {
+        cache: "no-store",
+        headers: getAuthHeaderClient(),
+    });
+    return parseResponse<UnmatchedPayment[]>(res, "Không thể lấy danh sách khoản cần đối soát");
+}
+
+export async function resolveUnmatchedPayment(id: string, status: "attached" | "refunded"): Promise<void> {
+    const res = await fetch(`/api/payments/unmatched/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json", ...getAuthHeaderClient() },
+        body: JSON.stringify({ status }),
+    });
+    await parseResponse(res, "Không thể xử lý khoản này");
+}

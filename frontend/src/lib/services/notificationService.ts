@@ -2,7 +2,7 @@ export interface Notification {
   _id: string;
   recipient_id: string;
   recipient_role: string;
-  type: 'appointment_created' | 'medical_record_created' | 'invoice_created' | 'payment_created' | 'appointment_completed' | 'schedule_updated';
+  type: 'appointment_created' | 'medical_record_created' | 'invoice_created' | 'payment_created' | 'appointment_completed' | 'schedule_updated' | 'payment_unmatched';
   title: string;
   message: string;
   related_id?: string;

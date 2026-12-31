@@ -2,7 +2,16 @@
 "use client";
 
 import { useState, useEffect, useRef, useCallback } from "react";
-import { BellOutlined } from "@ant-design/icons";
+import {
+  BellOutlined,
+  CalendarOutlined,
+  CheckCircleOutlined,
+  CreditCardOutlined,
+  DollarOutlined,
+  FileTextOutlined,
+  ScheduleOutlined,
+} from "@ant-design/icons";
+import palette from "@/lib/palette.json";
 import { Badge, Dropdown, Spin, Button, Empty } from "antd";
 import type { MenuProps } from "antd";
 import {
@@ -100,6 +109,8 @@ export default function NotificationBell() {
         router.push(`/dashboard/patients`);
       } else if (notification.related_type === "invoice") {
         router.push(`/dashboard/invoices/${notification.related_id}`);
+      } else if (notification.related_type === "unmatched_payment") {
+        router.push("/dashboard/invoices");
       }
     }
   };
@@ -120,19 +131,20 @@ export default function NotificationBell() {
   const getNotificationIcon = (type: Notification["type"]) => {
     switch (type) {
       case "appointment_created":
-        return "📅";
+        return <CalendarOutlined />;
       case "appointment_completed":
-        return "✅";
+        return <CheckCircleOutlined />;
       case "medical_record_created":
-        return "📋";
+        return <FileTextOutlined />;
       case "invoice_created":
-        return "💰";
+        return <DollarOutlined />;
       case "payment_created":
-        return "💳";
+      case "payment_unmatched":
+        return <CreditCardOutlined />;
       case "schedule_updated":
-        return "📌";
+        return <ScheduleOutlined />;
       default:
-        return "🔔";
+        return <BellOutlined />;
     }
   };
 
@@ -174,14 +186,14 @@ export default function NotificationBell() {
           style={{
             padding: "8px 0",
             cursor: "pointer",
-            backgroundColor: notification.read ? "transparent" : "#e6f7ff",
+            backgroundColor: notification.read ? "transparent" : palette.primary[50],
             borderRadius: "4px",
             paddingLeft: "8px",
             paddingRight: "8px",
           }}
         >
           <div style={{ display: "flex", alignItems: "flex-start", gap: "8px" }}>
-            <span style={{ fontSize: "18px" }}>
+            <span style={{ fontSize: "20px", lineHeight: 1, color: palette.primary.DEFAULT }}>
               {getNotificationIcon(notification.type)}
             </span>
             <div style={{ flex: 1, minWidth: 0 }}>
@@ -196,15 +208,15 @@ export default function NotificationBell() {
               </div>
               <div
                 style={{
-                  fontSize: "12px",
-                  color: "#666",
+                  fontSize: "14px",
+                  color: palette.mutedForeground,
                   marginBottom: "4px",
                   wordBreak: "break-word",
                 }}
               >
                 {notification.message}
               </div>
-              <div style={{ fontSize: "11px", color: "#999" }}>
+              <div style={{ fontSize: "12px", color: palette.mutedForeground }}>
                 {formatTime(notification.created_at)}
               </div>
             </div>
@@ -214,7 +226,7 @@ export default function NotificationBell() {
                   width: "8px",
                   height: "8px",
                   borderRadius: "50%",
-                  backgroundColor: "#1890ff",
+                  backgroundColor: palette.primary.DEFAULT,
                   marginTop: "6px",
                   flexShrink: 0,
                 }}
@@ -247,23 +259,20 @@ export default function NotificationBell() {
       open={open}
       onOpenChange={setOpen}
       placement="bottomRight"
-      overlayStyle={{ width: "400px", maxHeight: "100vh", overflowY: "auto" }}
+      overlayStyle={{ width: "min(400px, 100vw)", maxHeight: "80vh", overflowY: "auto" }}
     >
-      <div
-        style={{
-          cursor: "pointer",
-          display: "flex",
-          alignItems: "center",
-          padding: "0 12px",
-        }}
+      <button
+        type="button"
+        aria-label={`Thông báo, ${unreadCount} chưa đọc`}
+        className="flex size-11 items-center justify-center rounded-lg hover:bg-primary-50"
       >
-        <Badge count={unreadCount} size="small" offset={[-5, 5]}>
+        <Badge count={unreadCount} size="small" offset={[-2, 2]}>
           <BellOutlined
-            style={{ fontSize: "20px", color: "#666" }}
+            style={{ fontSize: "20px", color: palette.primary.DEFAULT }}
             spin={loading}
           />
         </Badge>
-      </div>
+      </button>
     </Dropdown>
   );
 }

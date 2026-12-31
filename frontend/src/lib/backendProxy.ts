@@ -61,7 +61,7 @@ export function buildErrorBody(parsed: ParsedBody, status: number, fallback: str
 export interface ProxyOptions {
     /** Đường dẫn backend, ví dụ "/api/invoices/123" */
     path: string;
-    method?: "GET" | "POST" | "PUT" | "DELETE";
+    method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
     /** Query string nhận từ client (dạng "?a=b" hoặc ""), chuyển tiếp nguyên vẹn */
     search?: string;
     /** Body JSON gửi lên backend */

@@ -2,6 +2,7 @@
 "use client";
 
 import { Layout, Menu } from "antd";
+import { LogoutOutlined } from "@ant-design/icons";
 import { useState, useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { getMenuByRole } from "@/lib/menu";
@@ -80,90 +81,50 @@ export default function Navbar() {
 
     return (
         <Sider
+            theme="light"
             collapsible
+            breakpoint="lg"
             collapsed={collapsed}
             onCollapse={setCollapsed}
             width={260}
             collapsedWidth={80}
-            className="flex flex-col min-h-screen bg-gradient-to-b from-[#021425] to-[#07263a] text-white shadow-lg"
+            className="!sticky top-0 h-screen border-r [&>.ant-layout-sider-children]:flex [&>.ant-layout-sider-children]:flex-col [&>.ant-layout-sider-trigger]:border-r"
         >
-            {/* Header / brand */}
-            <div
-                className="flex items-center justify-between px-4 py-4 cursor-pointer select-none"
-                role="button"
-                tabIndex={0}
-                onClick={() => setCollapsed(!collapsed)}
-                onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                        setCollapsed(!collapsed);
-                        e.preventDefault();
-                    }
-                }}
-            >
-                <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-md bg-white/10 flex items-center justify-center overflow-hidden">
-                        <img
-                            src="/logo_phong_kham.png"
-                            alt="Logo Phòng khám"
-                            className="w-full h-full object-contain"
-                        />
+            <div className={`flex h-16 shrink-0 items-center gap-2 border-b ${collapsed ? "justify-center" : "px-3"}`}>
+                <img src="/logo_phong_kham.png" alt="Logo Phòng khám" className="h-10 w-10 object-contain" />
+                {!collapsed && (
+                    <div className="min-w-0">
+                        <div className="truncate font-heading text-[15px] font-bold text-primary-700">Phòng Khám Bảo Phát</div>
+                        <div className="truncate text-xs text-muted-foreground">Quản lý phòng khám & thuốc</div>
                     </div>
-                    {!collapsed && (
-                        <div>
-                            <div className="text-base font-bold">Phòng Khám Bảo Phát</div>
-                            <div className="text-xs text-white/70">Quản lý phòng khám & thuốc</div>
-                        </div>
-                    )}
-                </div>
-
-                {/* Visual indicator (not a separate interactive button) */}
-
+                )}
             </div>
 
-            {/* Menu area */}
-            <div className="px-2">
+            <nav aria-label="Menu chính" className="min-h-0 flex-1 overflow-y-auto px-1 py-2">
                 <Menu
-                    theme="dark"
                     mode="inline"
-                    className="bg-transparent"
+                    className="!border-none"
                     items={menuItems.map((item) => ({
                         key: item.key,
                         icon: item.icon,
-                        label: !collapsed ? item.label : "",
+                        label: item.label,
                     }))}
                     selectedKeys={[selectedKey]}
                     onClick={handleMenuClick}
                 />
-            </div>
+            </nav>
 
-            <div className="mt-auto px-4 py-4 border-t border-white/5">
-                {!collapsed ? (
-                    <div className="flex items-center justify-between">
-                        <div className="text-sm text-white/80">Phiên làm việc</div>
-                        <button
-                            onClick={handleLogout}
-                            disabled={loggingOut}
-                            className="text-xs bg-white/10 px-3 py-1 rounded hover:bg-white/20"
-                        >
-                            Đăng xuất
-                        </button>
-                    </div>
-                ) : (
-                    <div className="flex items-center justify-center">
-                        <button
-                            onClick={handleLogout}
-                            disabled={loggingOut}
-                            className="p-2 rounded hover:bg-white/5"
-                            title="Đăng xuất"
-                        >
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden>
-                                <path d="M16 17l5-5-5-5" stroke="#fff" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
-                                <path d="M21 12H9" stroke="#fff" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
-                                <path d="M9 19H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h3" stroke="#fff" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
-                            </svg>
-                        </button>
-                    </div>
-                )}
+            <div className="shrink-0 border-t p-2">
+                <button
+                    onClick={handleLogout}
+                    disabled={loggingOut}
+                    aria-label="Đăng xuất"
+                    title={collapsed ? "Đăng xuất" : undefined}
+                    className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg text-[15px] font-semibold text-primary hover:bg-primary-50 active:bg-primary-100 disabled:text-gray-400"
+                >
+                    <LogoutOutlined />
+                    {!collapsed && "Đăng xuất"}
+                </button>
             </div>
         </Sider>
     );

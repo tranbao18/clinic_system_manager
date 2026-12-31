@@ -1,5 +1,6 @@
 "use client";
 
+import StatusTag from "@/components/StatusTag";
 import { useEffect, useState } from "react";
 import {
     Table,
@@ -7,7 +8,6 @@ import {
     Popconfirm,
     message,
     Spin,
-    Tag,
     Space,
     Modal,
     Upload,
@@ -254,7 +254,7 @@ export default function MedicineImportsPage() {
 
     const columns: ColumnsType<MedicineImport> = [
         {
-            title: "Medicine ID",
+            title: "Mã thuốc",
             dataIndex: "medicine_id",
             key: "medicine_id",
             width: 220,
@@ -295,9 +295,9 @@ export default function MedicineImportsPage() {
                     ? percentage.toFixed(1)
                     : percentage.toFixed(0);
                 return (
-                    <Tag color={color}>
+                    <StatusTag color={color}>
                         {remainingValue.toLocaleString()} ({percentageDisplay}%)
-                    </Tag>
+                    </StatusTag>
                 );
             },
         },
@@ -324,9 +324,9 @@ export default function MedicineImportsPage() {
                 const isExpired = expiryDate.isBefore(dayjs());
                 const isNearExpiry = expiryDate.isBefore(dayjs().add(30, "days"));
                 return (
-                    <Tag color={isExpired ? "red" : isNearExpiry ? "orange" : "green"}>
+                    <StatusTag color={isExpired ? "red" : isNearExpiry ? "orange" : "green"}>
                         {expiryDate.format("DD/MM/YYYY")}
-                    </Tag>
+                    </StatusTag>
                 );
             },
         },
@@ -367,9 +367,9 @@ export default function MedicineImportsPage() {
 
     return (
         <div className="p-6">
-            <h1 className="text-2xl font-bold mb-4">Danh sách nhập thuốc</h1>
+            <h1 className="text-headline mb-4">Danh sách nhập thuốc</h1>
 
-            <Space className="mb-4">
+            <Space wrap className="mb-4">
                 {canCreate && (
                     <>
                         <Button
@@ -436,7 +436,7 @@ export default function MedicineImportsPage() {
 
             {/* Modal Import */}
             <Modal
-                title="📥 Import nhập thuốc từ file Excel/CSV"
+                title="Import nhập thuốc từ file Excel/CSV"
                 open={importModalVisible}
                 onCancel={handleImportModalClose}
                 onOk={async () => {
@@ -608,7 +608,7 @@ export default function MedicineImportsPage() {
                             {/* Chỉ hiển thị các lỗi failed, không hiển thị skipped */}
                             {importResult.errors.filter((err) => err.type !== "skipped").length > 0 && (
                                 <div className="mt-2 max-h-40 overflow-y-auto">
-                                    <Text strong className="text-red-600">
+                                    <Text strong className="text-destructive">
                                         Chi tiết lỗi:
                                     </Text>
                                     <ul className="list-disc list-inside mt-1 space-y-1 text-sm">

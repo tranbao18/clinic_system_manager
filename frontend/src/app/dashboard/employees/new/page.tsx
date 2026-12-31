@@ -122,12 +122,12 @@ export default function NewEmployeePage() {
           content: (
             <>
               <div style={{ marginBottom: "8px" }}>
-                🎉 Nhân viên & tài khoản đã được tạo thành công!
+                Nhân viên & tài khoản đã được tạo thành công!
               </div>
-              <div style={{ marginBottom: "8px", color: "#52c41a", fontWeight: "bold" }}>
-                📧 Email chứa thông tin tài khoản đã được gửi đến: <strong>{employeeEmail}</strong>
+              <div className="mb-2 font-bold text-success-foreground">
+                Email chứa thông tin tài khoản đã được gửi đến: <strong>{employeeEmail}</strong>
               </div>
-              <div style={{ marginTop: "8px", fontSize: "12px", color: "#666" }}>
+              <div className="mt-2 text-sm text-muted-foreground">
                 <strong>Thông tin tài khoản (dự phòng):</strong> <br />
                 Username: <strong>{accountRes.user.username}</strong> <br />
                 Password: <strong>{accountRes.user.generated_password}</strong>
@@ -141,15 +141,15 @@ export default function NewEmployeePage() {
           content: (
             <>
               <div style={{ marginBottom: "8px" }}>
-                🎉 Nhân viên & tài khoản đã được tạo thành công!
+                Nhân viên & tài khoản đã được tạo thành công!
               </div>
               <div style={{ marginTop: "8px" }}>
                 <strong>Thông tin tài khoản:</strong> <br />
                 Username: <strong>{accountRes.user.username}</strong> <br />
                 Password: <strong>{accountRes.user.generated_password}</strong>
               </div>
-              <div style={{ marginTop: "8px", fontSize: "12px", color: "#faad14" }}>
-                ⚠️ Lưu ý: Nhân viên không có email, vui lòng cung cấp thông tin tài khoản trực tiếp.
+              <div className="mt-2 text-sm text-warning-foreground">
+                Lưu ý: Nhân viên không có email, vui lòng cung cấp thông tin tài khoản trực tiếp.
               </div>
             </>
           ),
@@ -186,7 +186,7 @@ export default function NewEmployeePage() {
   return (
     <Layout style={{ minHeight: "100vh" }}>
       <Content className="p-8">
-        <Card title="Thêm Nhân viên mới" className="max-w-2xl mx-auto shadow">
+        <Card title="Thêm Nhân viên mới" className="max-w-3xl mx-auto">
           <Form
             form={form}
             layout="vertical"
@@ -240,7 +240,7 @@ export default function NewEmployeePage() {
                 { required: true, message: "Vui lòng nhập email" },
                 { type: "email", message: "Email không hợp lệ" },
               ]}
-              extra="📧 Email này sẽ nhận thông tin tài khoản (username và password) sau khi tạo nhân viên"
+              extra="Email này sẽ nhận thông tin tài khoản (username và password) sau khi tạo nhân viên"
             >
               <Input placeholder="VD: name@clinic.com" />
             </Form.Item>

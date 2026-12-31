@@ -1,6 +1,7 @@
 
 "use client";
 
+import StatusTag from "@/components/StatusTag";
 import { useEffect, useMemo, useState } from "react";
 import {
     Table,
@@ -310,7 +311,7 @@ export default function MedicinesPage() {
             render: (category: string | string[]) => {
                 const categories = Array.isArray(category) ? category : (category ? [category] : []);
                 if (categories.length === 0) {
-                    return <Tag color="default">Không có</Tag>;
+                    return <StatusTag color="default">Không có</StatusTag>;
                 }
                 return (
                     <div className="flex flex-wrap gap-1">
@@ -352,9 +353,9 @@ export default function MedicinesPage() {
                 if (remaining === 0) color = "red";
                 else if (remaining < 10) color = "orange";
                 return (
-                    <Tag color={color}>
+                    <StatusTag color={color}>
                         {remaining.toLocaleString()} {record.unit || ""}
-                    </Tag>
+                    </StatusTag>
                 );
             },
         },
@@ -366,7 +367,6 @@ export default function MedicinesPage() {
                 <div className="flex gap-2">
                     {canUpdate && (
                         <Button
-                            type="primary"
                             onClick={() => router.push(`/dashboard/medicines/${record._id}/edit`)}
                         >
                             Sửa
@@ -389,7 +389,7 @@ export default function MedicinesPage() {
 
     return (
         <div className="p-6">
-            <h1 className="text-2xl font-bold mb-4">Danh sách thuốc</h1>
+            <h1 className="text-headline mb-4">Danh sách thuốc</h1>
 
             <Space className="mb-4 flex flex-wrap" align="center">
                 <Search
@@ -402,6 +402,7 @@ export default function MedicinesPage() {
 
                 <Select
                     placeholder="Lọc theo danh mục"
+                    aria-label="Lọc theo danh mục"
                     allowClear
                     onChange={onCategoryChange}
                     style={{ width: 200 }}
@@ -488,7 +489,7 @@ export default function MedicinesPage() {
 
             {/* Modal Import */}
             <Modal
-                title="📥 Import thuốc từ file Excel/CSV"
+                title="Import thuốc từ file Excel/CSV"
                 open={importModalVisible}
                 onCancel={handleImportModalClose}
                 onOk={async () => {
@@ -619,7 +620,7 @@ export default function MedicinesPage() {
                             {/* Chỉ hiển thị các lỗi failed, không hiển thị skipped */}
                             {importResult.errors.filter((err) => err.type !== "skipped").length > 0 && (
                                 <div className="mt-2 max-h-40 overflow-y-auto">
-                                    <Text strong className="text-red-600">
+                                    <Text strong className="text-destructive">
                                         Chi tiết lỗi:
                                     </Text>
                                     <ul className="list-disc list-inside mt-1 space-y-1 text-sm">

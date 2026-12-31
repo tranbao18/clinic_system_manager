@@ -2,6 +2,8 @@ import vnpay, { VNPAY_MIN_AMOUNT, VNPAY_MAX_AMOUNT } from '../utils/vnpay.js';
 import invoiceDao from '../dao/invoice.dao.js';
 import Payment from '../models/payment.model.js';
 import PaymentService from '../services/payment.service.js';
+import UnmatchedPayment from '../models/unmatched-payment.model.js';
+import UnmatchedPaymentService from '../services/unmatched-payment.service.js';
 
 // So sánh tiền theo xu (x100, số nguyên) để tránh sai số số thực
 const toCents = (n) => Math.round(Number(n) * 100);
@@ -91,6 +93,8 @@ class VNPayController {
 
     // IPN (VNPay gọi server-to-server, có thể gọi lặp lại). RspCode:
     // 97 sai chữ ký | 01 không tìm thấy hóa đơn | 04 sai số tiền | 02 đã ghi nhận trước đó | 00 đã nhận | 99 lỗi khác
+    // Tiền đã trừ của khách mà không ghi được vào hóa đơn (01, 04, 02) thì lưu vào UnmatchedPayment để đối soát;
+    // VNPay gọi lại sẽ nhận 02 vì mã giao dịch đã có.
     async ipnUrl(req, res) {
         try {
             const result = vnpay.verifyReturnUrl(req.query);
@@ -98,43 +102,62 @@ class VNPayController {
 
             const invoiceId = vnpay.parseTxnRef(result.orderId);
             const invoice = invoiceId ? await invoiceDao.findById(invoiceId) : null;
-            if (!invoice) return ipnReply(res, '01', 'Order not found');
 
-            if (await Payment.exists({ vnp_txn_ref: result.orderId })) {
+            if (await Payment.exists({ vnp_txn_ref: result.orderId }) ||
+                await UnmatchedPayment.exists({ vnp_txn_ref: result.orderId })) {
                 return ipnReply(res, '02', 'Order already confirmed');
             }
 
             // Giao dịch thất bại/bị hủy: không ghi gì, chỉ xác nhận đã nhận kết quả
             if (result.responseCode !== '00' || result.transactionStatus !== '00') {
-                return ipnReply(res, '00', 'Confirm Success');
+                return invoice ? ipnReply(res, '00', 'Confirm Success') : ipnReply(res, '01', 'Order not found');
             }
 
+            const paidAt = result.paidAt || new Date();
+            const keepForReconcile = async (reason, RspCode, Message) => {
+                await UnmatchedPaymentService.record({
+                    vnp_txn_ref: result.orderId,
+                    vnp_transaction_no: result.transactionId,
+                    invoice_id: invoiceId || undefined,
+                    amount: result.amountCents / 100,
+                    paid_at: paidAt,
+                    reason,
+                });
+                return ipnReply(res, RspCode, Message);
+            };
+
+            if (!invoice) return await keepForReconcile('hóa đơn không còn tồn tại', '01', 'Order not found');
+            if (invoice.disabled) return await keepForReconcile('hóa đơn đã bị xóa', '01', 'Order not found');
+
             // Số tiền gửi VNPay = số còn lại của hóa đơn lúc tạo URL (URL có chữ ký nên không sửa được).
-            // Nếu số còn lại đã đổi (có khoản thanh toán khác / sửa tổng tiền) thì không khớp -> 04, không ghi.
+            // Nếu số còn lại đã đổi (có khoản thanh toán khác / sửa tổng tiền) thì không khớp -> chờ đối soát.
             const remaining = await remainingCents(invoice);
             if (remaining <= 0) {
-                console.warn(`VNPay IPN: hóa đơn ${invoiceId} đã thanh toán đủ, giao dịch ${result.orderId} cần đối soát`);
-                return ipnReply(res, '02', 'Order already confirmed');
+                return await keepForReconcile('hóa đơn đã được thanh toán đủ', '02', 'Order already confirmed');
             }
             if (result.amountCents !== remaining) {
-                console.warn(`VNPay IPN: số tiền giao dịch ${result.orderId} không khớp số còn lại của hóa đơn ${invoiceId}`);
-                return ipnReply(res, '04', 'Invalid amount');
+                return await keepForReconcile('số tiền không khớp số còn lại của hóa đơn', '04', 'Invalid amount');
             }
 
             // Ghi qua PaymentService: khóa theo hóa đơn, chặn trả vượt, chặn trùng vnp_txn_ref
-            await PaymentService.create({
-                invoice_id: invoice._id,
-                method: 'VNPay',
-                amount: result.amountCents / 100,
-                date: result.paidAt || new Date(),
-                vnp_txn_ref: result.orderId,
-                vnp_transaction_no: result.transactionId,
-            });
+            try {
+                await PaymentService.create({
+                    invoice_id: invoice._id,
+                    method: 'VNPay',
+                    amount: result.amountCents / 100,
+                    date: paidAt,
+                    vnp_txn_ref: result.orderId,
+                    vnp_transaction_no: result.transactionId,
+                });
+            } catch (err) {
+                // Hóa đơn bị xóa hoặc được trả bằng khoản khác ngay sau bước kiểm tra ở trên
+                if (err.status === 404) return await keepForReconcile('hóa đơn không còn tồn tại', '01', 'Order not found');
+                if (err.status === 400) return await keepForReconcile('số tiền không khớp số còn lại của hóa đơn', '04', 'Invalid amount');
+                throw err;
+            }
             return ipnReply(res, '00', 'Confirm Success');
         } catch (err) {
             if (err.code === 'DUPLICATE_TXN') return ipnReply(res, '02', 'Order already confirmed');
-            if (err.status === 404) return ipnReply(res, '01', 'Order not found');
-            if (err.status === 400) return ipnReply(res, '04', 'Invalid amount');
             console.error('VNPay ipnUrl error:', err.message);
             return ipnReply(res, '99', 'Unknown error');
         }

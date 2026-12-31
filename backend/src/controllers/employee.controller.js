@@ -75,12 +75,12 @@ class EmployeeController {
   async remove(req, res) {
     try {
       if (req.query && req.query.hard === 'true') {
-        await EmployeeService.deleteCascade(req.params.id, true);
-        return res.json({ message: 'Hard deleted with cascade' });
+        await EmployeeService.hardDelete(req.params.id);
+        return res.json({ message: 'Đã xóa vĩnh viễn nhân viên' });
       }
 
-      await EmployeeService.deleteCascade(req.params.id);
-      res.json({ message: 'Deleted with cascade' });
+      await EmployeeService.remove(req.params.id);
+      res.json({ message: 'Đã xóa nhân viên' });
     } catch (err) {
       res.status(errorStatus(err)).json({ error: err.message });
     }
@@ -88,8 +88,8 @@ class EmployeeController {
 
   async restore(req, res) {
     try {
-      await EmployeeService.restoreCascade(req.params.id);
-      res.json({ message: 'Employee restore with cascade' });
+      await EmployeeService.restore(req.params.id);
+      res.json({ message: 'Đã khôi phục nhân viên' });
     } catch (err) {
       res.status(errorStatus(err)).json({ error: err.message });
     }

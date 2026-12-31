@@ -375,9 +375,9 @@ export default function AppointmentsPage() {
 
 
     return (
-        <div>
-            <div className="p-6 pb-0 flex justify-between items-center">
-                <h1 className="text-2xl font-bold">Lịch hẹn</h1>
+        <div className="p-6">
+            <div className="mb-4 flex justify-between items-center">
+                <h1 className="text-headline">Lịch hẹn</h1>
             </div>
             <CalendarLayout
                 appointments={appointments}

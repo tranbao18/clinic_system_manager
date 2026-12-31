@@ -101,6 +101,7 @@ class AuthController {
         details: result.message
       });
     } catch (err) {
+      if (err.status === 429) return res.status(429).json({ error: err.message });
       console.error('AuthController.forgotPassword error:', err.message);
       return res.status(500).json({ error: 'Không thể xử lý yêu cầu, vui lòng thử lại sau' });
     }

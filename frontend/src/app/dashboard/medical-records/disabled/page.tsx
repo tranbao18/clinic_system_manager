@@ -219,7 +219,7 @@ export default function DisabledMedicalRecordsPage() {
                     >
                         Quay lại
                     </Button>
-                    <h1 className="text-2xl font-bold">Danh sách hồ sơ y tế đã xóa</h1>
+                    <h1 className="text-headline">Danh sách hồ sơ y tế đã xóa</h1>
                 </div>
             </div>
 

@@ -136,9 +136,7 @@ export default function NewMedicineImportPage() {
     return (
         <div className="p-6 max-w-3xl mx-auto">
             <Card
-                title="📦 Nhập thuốc mới"
-                className="shadow-md rounded-2xl"
-                variant="borderless"
+                title="Nhập thuốc mới"
             >
                 <Form
                     layout="vertical"
@@ -167,7 +165,7 @@ export default function NewMedicineImportPage() {
                         />
                     </Form.Item>
 
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
                         <Form.Item
                             label="Nhà cung cấp"
                             name="supplier"
@@ -185,7 +183,7 @@ export default function NewMedicineImportPage() {
                         </Form.Item>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
                         <Form.Item
                             label="Số lượng"
                             name="quantity"
@@ -230,7 +228,7 @@ export default function NewMedicineImportPage() {
                         </Form.Item>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
                         <Form.Item
                             label="Hạn sử dụng"
                             name="expiry_date"

@@ -19,7 +19,6 @@ import PayrollService, { CreatePayrollData } from "@/lib/services/payrollService
 import EmployeesService from "@/lib/services/employeesService";
 
 const { Content } = Layout;
-const { Option } = Select;
 
 interface Employee {
   _id: string;
@@ -114,7 +113,7 @@ export default function NewPayrollPage() {
   return (
     <Layout style={{ minHeight: "100vh" }}>
       <Content className="p-8">
-        <Card title="Tạo Bảng lương mới" className="max-w-2xl mx-auto shadow">
+        <Card title="Tạo Bảng lương mới" className="max-w-3xl mx-auto">
           <Spin spinning={loadingEmployees}>
             <Form
               form={form}
@@ -134,19 +133,13 @@ export default function NewPayrollPage() {
                 <Select
                   placeholder="Chọn nhân viên"
                   showSearch
-                  filterOption={(input, option) =>
-                    (option?.children as unknown as string)
-                      ?.toLowerCase()
-                      .includes(input.toLowerCase())
-                  }
+                  optionFilterProp="label"
+                  options={employees.map((emp) => ({
+                    value: emp._id,
+                    label: `${emp.fullname} - ${emp.position}`,
+                  }))}
                   onChange={handleEmployeeChange}
-                >
-                  {employees.map((emp) => (
-                    <Option key={emp._id} value={emp._id}>
-                      {emp.fullname} - {emp.position}
-                    </Option>
-                  ))}
-                </Select>
+                />
               </Form.Item>
 
               <Form.Item

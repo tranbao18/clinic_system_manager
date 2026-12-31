@@ -9,10 +9,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         <div className="min-h-screen flex">
             <Navbar />
 
-            <div className="flex flex-1 flex-col">
+            <div className="flex min-w-0 flex-1 flex-col">
                 <Header />
 
-                <main className="flex-1 overflow-y-auto bg-gray-50">
+                <main className="flex-1 bg-background">
                     {children}
                 </main>
             </div>

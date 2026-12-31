@@ -36,8 +36,6 @@ export async function PATCH(
       data = { error: text || "Lỗi không xác định từ server" };
     }
 
-    console.log("API route: Backend response:", { status: res.status, data });
-
     if (!res.ok) {
       console.error("API route: Backend error response:", data);
       return NextResponse.json(

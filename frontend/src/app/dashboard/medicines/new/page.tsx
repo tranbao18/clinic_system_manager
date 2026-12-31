@@ -62,8 +62,7 @@ export default function NewMedicinePage() {
     return (
         <div className="p-6 max-w-3xl mx-auto">
             <Card
-                title="💊 Thêm thuốc mới"
-                className="shadow-md rounded-2xl"
+                title="Thêm thuốc mới"
                 bordered={false}
             >
                 <Form
@@ -88,7 +87,7 @@ export default function NewMedicinePage() {
                         <Input placeholder="VD: Paracetamol 500mg" />
                     </Form.Item>
 
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
                         <Form.Item
                             label="Danh mục"
                             name="category"

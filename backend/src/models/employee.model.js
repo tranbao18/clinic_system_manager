@@ -23,6 +23,7 @@ const employeeSchema = new Schema({
   created_at: { type: Date, default: Date.now },
   updated_at: { type: Date, default: Date.now },
   disabled: { type: Boolean, default: false },
+  locked_until: { type: Date, select: false }, // khóa ngắn hạn khi sửa lịch trực
 }, {
   toJSON: {
     transform: (doc, ret) => {

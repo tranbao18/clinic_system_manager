@@ -1,5 +1,6 @@
 "use client";
 
+import StatusTag from "@/components/StatusTag";
 import { useEffect, useMemo, useState } from "react";
 import {
     Layout,
@@ -8,7 +9,6 @@ import {
     Input,
     Spin,
     message,
-    Tag,
     Space,
     Popconfirm,
     Modal,
@@ -379,7 +379,7 @@ export default function PayrollPage() {
             dataIndex: "net_salary",
             key: "net_salary",
             render: (value: number) => (
-                <strong style={{ color: "#2563eb" }}>
+                <strong className="text-primary">
                     {formatCurrency(value)} đ
                 </strong>
             ),
@@ -399,9 +399,9 @@ export default function PayrollPage() {
             key: "emailSent",
             render: (value: boolean) =>
                 value ? (
-                    <Tag color="green">Đã gửi</Tag>
+                    <StatusTag color="green">Đã gửi</StatusTag>
                 ) : (
-                    <Tag color="default">Chưa gửi</Tag>
+                    <StatusTag color="default">Chưa gửi</StatusTag>
                 ),
         },
         {
@@ -415,10 +415,11 @@ export default function PayrollPage() {
                 const canDelete = role === "admin";
 
                 return (
-                    <Space size="middle">
+                    <Space size={0}>
                         {canEdit && (
                             <Button
                                 type="link"
+                                size="small"
                                 icon={<EditOutlined />}
                                 onClick={() => router.push(`/dashboard/payroll/${record._id}`)}
                             >
@@ -427,6 +428,7 @@ export default function PayrollPage() {
                         )}
                         <Button
                             type="link"
+                            size="small"
                             icon={<MailOutlined />}
                             onClick={() => handleSendEmail(record._id)}
                             loading={isSending}
@@ -443,6 +445,7 @@ export default function PayrollPage() {
                             >
                                 <Button
                                     type="link"
+                                    size="small"
                                     danger
                                     icon={<DeleteOutlined />}
                                 >
@@ -458,10 +461,10 @@ export default function PayrollPage() {
 
     return (
         <Layout style={{ minHeight: "100vh" }}>
-            <Content className="m-4 p-4 bg-white rounded shadow">
-                <div className="flex justify-between items-center mb-6">
-                    <h2 className="text-3xl font-bold">Quản lý Bảng lương</h2>
-                    <Space>
+            <Content className="p-6">
+                <div className="flex flex-wrap justify-between items-center gap-4 mb-6">
+                    <h1 className="text-headline">Quản lý Bảng lương</h1>
+                    <Space wrap>
                         <Search
                             placeholder="Tìm kiếm theo tên hoặc email nhân viên"
                             onSearch={onSearch}
@@ -474,7 +477,6 @@ export default function PayrollPage() {
                                 icon={<SendOutlined />}
                                 onClick={handleSendBulkEmail}
                                 loading={sendingEmail}
-                                style={{ backgroundColor: "#52c41a", borderColor: "#52c41a" }}
                             >
                                 Gửi email {selectedRowKeys.length} bảng lương đã chọn
                             </Button>
@@ -513,7 +515,7 @@ export default function PayrollPage() {
 
                 {/* Modal Import */}
                 <Modal
-                    title="📥 Import bảng lương từ file Excel/CSV"
+                    title="Import bảng lương từ file Excel/CSV"
                     open={importModalVisible}
                     onCancel={handleImportModalClose}
                     onOk={handleImport}
@@ -625,7 +627,7 @@ export default function PayrollPage() {
                                 />
                                 {importResult.errors.length > 0 && (
                                     <div className="mt-2 max-h-40 overflow-y-auto">
-                                        <Text strong className="text-red-600">
+                                        <Text strong className="text-destructive">
                                             Chi tiết lỗi:
                                         </Text>
                                         <ul className="list-disc list-inside mt-1 space-y-1 text-sm">

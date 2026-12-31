@@ -28,7 +28,7 @@ export default function DoctorForm({ onFinish, loading, initialValues, disabled 
                 ]
             : [],
         birthdate: initialValues?.birthdate
-            ? dayjs(initialValues.birthdate) // ✅ convert string -> dayjs
+            ? dayjs(initialValues.birthdate) // convert string -> dayjs
             : null,
     };
     return (

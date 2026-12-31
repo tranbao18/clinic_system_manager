@@ -4,10 +4,11 @@
 import { Card, CardContent } from "@/components/ui/card";
 import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
-import { Clock, Calendar, Heart, Sparkles } from "lucide-react";
+import { Clock, Calendar } from "lucide-react";
+import { DollarOutlined, LineChartOutlined, MedicineBoxOutlined } from "@ant-design/icons";
 import UsersService from "@/lib/services/usersService";
-import { LineChart, PieChart, pieArcLabelClasses } from "@mui/x-charts";
-import { Box } from "@mui/material";
+import ReportCard from "@/components/layout/ReportCard";
+import ReportCharts from "@/components/ReportCharts";
 import { Spin, message } from "antd";
 import { handleAuthRedirect } from "@/lib/authHeaderClient";
 
@@ -179,6 +180,9 @@ function useNow(intervalMs: number) {
     return now;
 }
 
+const formatVnd = (value: number) =>
+    new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" }).format(value || 0);
+
 const WEEKDAYS = ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
 
 const formatDate = (date: Date) =>
@@ -207,24 +211,24 @@ function DateTimeCards() {
     return (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <Card>
-                <CardContent className="p-6">
-                    <div className="flex items-center gap-3 mb-4">
-                        <Calendar className="w-6 h-6 text-blue-600" />
-                        <h2 className="text-xl font-semibold text-gray-700">Ngày</h2>
+                <CardContent>
+                    <div className="mb-2 flex items-center gap-2 text-muted-foreground">
+                        <Calendar className="size-5 text-primary" aria-hidden />
+                        <h2 className="font-sans text-sm font-semibold">Ngày</h2>
                     </div>
-                    <p className="text-2xl font-bold text-gray-800">
+                    <p className="font-heading text-2xl font-bold">
                         {formatDate(now)}
                     </p>
                 </CardContent>
             </Card>
 
             <Card>
-                <CardContent className="p-6">
-                    <div className="flex items-center gap-3 mb-4">
-                        <Clock className="w-6 h-6 text-green-600" />
-                        <h2 className="text-xl font-semibold text-gray-700">Giờ</h2>
+                <CardContent>
+                    <div className="mb-2 flex items-center gap-2 text-muted-foreground">
+                        <Clock className="size-5 text-primary" aria-hidden />
+                        <h2 className="font-sans text-sm font-semibold">Giờ</h2>
                     </div>
-                    <p className="text-3xl font-bold text-gray-800 font-mono">
+                    <p className="font-mono text-2xl font-semibold">
                         {formatTime(now)}
                     </p>
                 </CardContent>
@@ -457,7 +461,7 @@ export default function Dashboard() {
 
     if (loading) {
         return (
-            <div className="flex h-screen bg-gray-50 items-center justify-center">
+            <div className="flex h-[60vh] items-center justify-center">
                 <div className="text-gray-500">Đang tải...</div>
             </div>
         );
@@ -466,9 +470,7 @@ export default function Dashboard() {
     const isAdmin = role === "admin";
 
     return (
-        <div className="flex h-screen bg-gray-50">
-            <div className="flex-1 flex flex-col">
-                <main className="flex-1 p-6 overflow-y-auto space-y-6">
+                <div className="space-y-6 p-6">
                     {isAdmin ? (
                         reportLoading ? (
                             <div className="flex justify-center py-10">
@@ -476,111 +478,32 @@ export default function Dashboard() {
                             </div>
                         ) : (
                             <div className="space-y-6">
-                                {/* Top stats */}
-                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                                    <Card>
-                                        <CardContent className="p-4">
-                                            <h2 className="text-sm text-gray-500">Tổng giá trị tồn kho</h2>
-                                            <p className="text-2xl font-bold text-blue-600">
-                                                {new Intl.NumberFormat("vi-VN", {
-                                                    style: "currency",
-                                                    currency: "VND",
-                                                }).format(totalValue || 0)}
-                                            </p>
-                                        </CardContent>
-                                    </Card>
-                                    <Card>
-                                        <CardContent className="p-4">
-                                            <h2 className="text-sm text-gray-500">Tổng số lượng tồn kho</h2>
-                                            <p className="text-2xl font-bold text-amber-600">
-                                                {(totalQuantity || 0).toLocaleString()} đơn vị
-                                            </p>
-                                        </CardContent>
-                                    </Card>
-                                    <Card>
-                                        <CardContent className="p-4">
-                                            <h2 className="text-sm text-gray-500">Tổng lợi nhuận năm</h2>
-                                            <p className="text-2xl font-bold text-green-600">
-                                                {new Intl.NumberFormat("vi-VN", {
-                                                    style: "currency",
-                                                    currency: "VND",
-                                                }).format(totalProfitYear || 0)}
-                                            </p>
-                                        </CardContent>
-                                    </Card>
+                                <h1 className="text-headline">Tổng quan</h1>
+                                <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+                                    <ReportCard title="Tổng giá trị tồn kho" value={formatVnd(totalValue)} icon={<DollarOutlined />} />
+                                    <ReportCard title="Tổng số lượng tồn kho" value={`${(totalQuantity || 0).toLocaleString("vi-VN")} đơn vị`} icon={<MedicineBoxOutlined />} />
+                                    <ReportCard title="Tổng lợi nhuận năm" value={formatVnd(totalProfitYear)} icon={<LineChartOutlined />} />
                                 </div>
 
-                                {/* Charts */}
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                    <Box className="bg-white p-6 shadow rounded-lg">
-                                        <h2 className="text-lg font-semibold mb-4">
-                                            Thu - chi theo tháng ({new Date().getFullYear()})
-                                        </h2>
-                                        <LineChart
-                                            width={500}
-                                            height={280}
-                                            series={[
-                                                {
-                                                    data: incomeSeries,
-                                                    label: "Thu nhập",
-                                                    yAxisId: "leftAxisId",
-                                                },
-                                                {
-                                                    data: expenseSeries,
-                                                    label: "Chi phí",
-                                                    yAxisId: "rightAxisId",
-                                                },
-                                            ]}
-                                            xAxis={[{ scaleType: "point", data: xLabels }]}
-                                            yAxis={[
-                                                { id: "leftAxisId", width: 50 },
-                                                { id: "rightAxisId", position: "right" },
-                                            ]}
-                                        />
-                                    </Box>
-
-                                    <Box className="bg-white p-6 shadow rounded-lg">
-                                        <h2 className="text-lg font-semibold mb-4">Cơ cấu tồn kho dược phẩm</h2>
-                                        <PieChart
-                                            series={[
-                                                {
-                                                    data: stockData,
-                                                    arcLabel: undefined,
-                                                    arcLabelMinAngle: 15,
-                                                    arcLabelRadius: "60%",
-                                                },
-                                            ]}
-                                            width={420}
-                                            height={280}
-                                            sx={{
-                                                [`& .${pieArcLabelClasses.root}`]: {
-                                                    fontWeight: "bold",
-                                                },
-                                            }}
-                                        />
-                                    </Box>
-                                </div>
+                                <ReportCharts
+                                    xLabels={xLabels}
+                                    incomeSeries={incomeSeries}
+                                    expenseSeries={expenseSeries}
+                                    stockData={stockData}
+                                />
                             </div>
                         )
                     ) : (
                         <div className="space-y-6">
-                            {/* Welcome Card */}
-                            <Card className="bg-gradient-to-r from-blue-50 to-indigo-50 border-blue-200">
-                                <CardContent className="p-8">
-                                    <div className="flex items-center gap-4 mb-4">
-                                        <div className="p-3 bg-blue-100 rounded-full">
-                                            <Heart className="w-8 h-8 text-blue-600" />
-                                        </div>
-                                        <div>
-                                            <h1 className="text-3xl font-bold text-gray-800">
-                                                <Greeting name={employeeName} />
-                                            </h1>
-                                            <p className="text-lg text-gray-600">
-                                                {roleNames[role] || "Nhân viên"}
-                                            </p>
-                                        </div>
-                                    </div>
-                                    <p className="text-gray-700 text-lg">
+                            <Card className="border-primary-200 bg-primary-50">
+                                <CardContent>
+                                    <h1 className="text-display">
+                                        <Greeting name={employeeName} />
+                                    </h1>
+                                    <p className="mt-1 text-lg font-semibold text-primary-700">
+                                        {roleNames[role] || "Nhân viên"}
+                                    </p>
+                                    <p className="mt-4 text-lg text-gray-700">
                                         Chúc bạn có một ngày làm việc hiệu quả và tràn đầy năng lượng!
                                     </p>
                                 </CardContent>
@@ -589,31 +512,17 @@ export default function Dashboard() {
                             {/* Date and Time Cards */}
                             <DateTimeCards />
 
-                            {/* Quote Card */}
-                            <Card className="bg-gradient-to-r from-purple-50 to-pink-50 border-purple-200">
-                                <CardContent className="p-8">
-                                    <div className="flex items-start gap-4">
-                                        <div className="p-3 bg-purple-100 rounded-full mt-1">
-                                            <Sparkles className="w-6 h-6 text-purple-600" />
-                                        </div>
-                                        <div className="flex-1">
-                                            <h2 className="text-xl font-semibold text-gray-700 mb-4">
-                                                Câu nói truyền cảm hứng
-                                            </h2>
-                                            <blockquote className="text-lg text-gray-800 italic mb-4 leading-relaxed">
-                                                &ldquo;{currentQuote.text}&rdquo;
-                                            </blockquote>
-                                            <p className="text-sm text-gray-600 text-right">
-                                                — {currentQuote.author}
-                                            </p>
-                                        </div>
-                                    </div>
+                            <Card>
+                                <CardContent>
+                                    <h2 className="mb-3 text-subhead">Câu nói truyền cảm hứng</h2>
+                                    <blockquote className="text-lg leading-relaxed text-gray-800">
+                                        &ldquo;{currentQuote.text}&rdquo;
+                                    </blockquote>
+                                    <p className="mt-3 text-sm text-muted-foreground">{currentQuote.author}</p>
                                 </CardContent>
                             </Card>
                         </div>
                     )}
-                </main>
-            </div>
-        </div>
+                </div>
     );
 }

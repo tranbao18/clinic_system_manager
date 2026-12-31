@@ -1,5 +1,6 @@
 "use client";
 
+import StatusTag from "@/components/StatusTag";
 import { useEffect, useMemo, useState } from "react";
 import {
     Table,
@@ -131,7 +132,7 @@ export default function DisabledMedicinesPage() {
             render: (category: string | string[]) => {
                 const categories = Array.isArray(category) ? category : (category ? [category] : []);
                 if (categories.length === 0) {
-                    return <Tag color="default">Không có</Tag>;
+                    return <StatusTag color="default">Không có</StatusTag>;
                 }
                 return (
                     <div className="flex flex-wrap gap-1">
@@ -166,7 +167,7 @@ export default function DisabledMedicinesPage() {
             title: "Trạng thái",
             key: "status",
             render: () => (
-                <Tag color="red">Đã xóa</Tag>
+                <StatusTag>Đã xóa</StatusTag>
             ),
         },
         {
@@ -215,7 +216,7 @@ export default function DisabledMedicinesPage() {
                     >
                         Quay lại
                     </Button>
-                    <h1 className="text-2xl font-bold">Danh sách thuốc đã xóa</h1>
+                    <h1 className="text-headline">Danh sách thuốc đã xóa</h1>
 
                 </div>
             </div>

@@ -10,6 +10,7 @@ router.get('/:employee_id', auth(["Admin", "Doctor", "Nurse", "Receptionist", "A
 router.post('/', auth("Admin"), ctrl.create);
 
 router.put('/:employee_id', auth("Admin"), ctrl.update);
+router.patch('/:employee_id', auth("Admin"), ctrl.changeShift);
 router.delete('/:employee_id', auth("Admin"), ctrl.remove);
 
 export default router;

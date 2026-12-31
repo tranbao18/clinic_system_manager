@@ -1,6 +1,7 @@
 // KẾ THỪA
 import { NextRequest, NextResponse } from "next/server";
 import { getAuthHeaderServer } from "@/lib/authHeaderServer";
+import { proxyWithJsonBody } from "@/lib/backendProxy";
 
 const API_URL = process.env.NEXT_PUBLIC_BACKEND_URL
     ? `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/schedules`
@@ -70,6 +71,18 @@ export async function GET(
         console.error("GET /api/schedules/[employee_id] exception:", err);
         return exceptionResponse(err);
     }
+}
+
+export async function PATCH(
+    req: NextRequest,
+    { params }: { params: Promise<{ employee_id: string }> }
+) {
+    const { employee_id } = await params;
+    return proxyWithJsonBody(req, {
+        path: `/api/schedules/${encodeURIComponent(employee_id)}`,
+        method: "PATCH",
+        errorMessage: "Không thể lưu lịch trực",
+    });
 }
 
 export async function PUT(

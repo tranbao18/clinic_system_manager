@@ -1,5 +1,6 @@
 "use client";
 
+import StatusTag from "@/components/StatusTag";
 import { useEffect, useState } from "react";
 import {
     Table,
@@ -9,7 +10,6 @@ import {
     Spin,
     Input,
     Space,
-    Tag,
 } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { useRouter } from "next/navigation";
@@ -155,7 +155,7 @@ export default function DisabledPatientsPage() {
             title: "Trạng thái",
             key: "status",
             render: () => (
-                <Tag color="red">Đã xóa</Tag>
+                <StatusTag>Đã xóa</StatusTag>
             ),
         },
         {
@@ -202,7 +202,7 @@ export default function DisabledPatientsPage() {
                     >
                         Quay lại
                     </Button>
-                    <h1 className="text-2xl font-bold">Danh sách bệnh nhân đã xóa</h1>
+                    <h1 className="text-headline">Danh sách bệnh nhân đã xóa</h1>
 
                 </div>
             </div>
